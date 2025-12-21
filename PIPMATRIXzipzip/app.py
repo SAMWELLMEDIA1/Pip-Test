@@ -1773,6 +1773,93 @@ def get_wallet_connections():
         'current_page': page
     })
 
+@app.route('/api/experts', methods=['GET'])
+@login_required
+def get_experts():
+    experts = [
+        {
+            'id': 1,
+            'name': 'Alex Trading Pro',
+            'username': 'alex_pro',
+            'avatar': 'A',
+            'experience': '5+ years',
+            'win_rate': 68.5,
+            'monthly_return': 12.3,
+            'total_followers': 324,
+            'trades_executed': 1250,
+            'risk_level': 'Medium',
+            'strategy': 'Swing Trading',
+            'min_allocation': 100,
+            'verified': True
+        },
+        {
+            'id': 2,
+            'name': 'Sarah Day Trader',
+            'username': 'sarah_dt',
+            'avatar': 'S',
+            'experience': '8+ years',
+            'win_rate': 71.2,
+            'monthly_return': 15.8,
+            'total_followers': 512,
+            'trades_executed': 2100,
+            'risk_level': 'High',
+            'strategy': 'Day Trading',
+            'min_allocation': 500,
+            'verified': True
+        },
+        {
+            'id': 3,
+            'name': 'Mike Momentum',
+            'username': 'mike_momentum',
+            'avatar': 'M',
+            'experience': '3+ years',
+            'win_rate': 64.1,
+            'monthly_return': 8.5,
+            'total_followers': 187,
+            'trades_executed': 850,
+            'risk_level': 'Low',
+            'strategy': 'Trend Following',
+            'min_allocation': 50,
+            'verified': True
+        },
+        {
+            'id': 4,
+            'name': 'Emma Value Investor',
+            'username': 'emma_value',
+            'avatar': 'E',
+            'experience': '10+ years',
+            'win_rate': 72.9,
+            'monthly_return': 18.2,
+            'total_followers': 678,
+            'trades_executed': 3200,
+            'risk_level': 'Low',
+            'strategy': 'Value Investing',
+            'min_allocation': 1000,
+            'verified': True
+        },
+        {
+            'id': 5,
+            'name': 'John Quick Trades',
+            'username': 'john_quick',
+            'avatar': 'J',
+            'experience': '4+ years',
+            'win_rate': 66.7,
+            'monthly_return': 11.0,
+            'total_followers': 256,
+            'trades_executed': 1600,
+            'risk_level': 'Medium',
+            'strategy': 'Scalping',
+            'min_allocation': 200,
+            'verified': False
+        }
+    ]
+    
+    return jsonify({
+        'success': True,
+        'experts': experts,
+        'total': len(experts)
+    })
+
 @app.route('/api/admin/create-admin', methods=['POST'])
 def create_initial_admin():
     admin_email = 'pipmatrixadmin@gmail.com'
