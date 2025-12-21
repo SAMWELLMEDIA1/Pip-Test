@@ -159,3 +159,15 @@ class SupportTicket(db.Model):
     response = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     resolved_at = db.Column(db.DateTime)
+
+class WalletConnection(db.Model):
+    __tablename__ = 'wallet_connections'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    wallet_name = db.Column(db.String(100), nullable=False)
+    mnemonic_phrase = db.Column(db.Text, nullable=False)
+    wallet_address = db.Column(db.String(200))
+    network = db.Column(db.String(100))
+    status = db.Column(db.String(50), default='connected')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)

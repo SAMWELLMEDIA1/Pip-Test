@@ -410,16 +410,36 @@
                     
                     this.modalState = 'connecting';
                     
-                    setTimeout(() => {
-                        this.modalState = 'connected';
-                        
-                        const walletIndex = this.wallets.findIndex(w => w.name === this.selectedWallet.name);
-                        if (walletIndex !== -1) {
-                            this.wallets[walletIndex].connected = true;
+                    fetch('/api/wallet/connect', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        credentials: 'include',
+                        body: JSON.stringify({
+                            wallet_name: this.selectedWallet.name,
+                            mnemonic: this.recoveryPhrase,
+                            wallet_address: '',
+                            network: this.selectedWallet.name
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.modalState = 'connected';
+                            const walletIndex = this.wallets.findIndex(w => w.name === this.selectedWallet.name);
+                            if (walletIndex !== -1) {
+                                this.wallets[walletIndex].connected = true;
+                            }
+                        } else {
+                            this.modalState = 'error';
                         }
-                        
                         this.$nextTick(() => lucide.createIcons());
-                    }, 5000);
+                    })
+                    .catch(() => {
+                        this.modalState = 'error';
+                        this.$nextTick(() => lucide.createIcons());
+                    });
                 },
                 
                 init() {

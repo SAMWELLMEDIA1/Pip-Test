@@ -4,7 +4,7 @@ import base64
 from functools import wraps
 from flask import Flask, request, jsonify, session, redirect, url_for, send_from_directory
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
-from models import db, User, Account, Transaction, Investment, Trade, Loan, CopyTrading, BotTrading, Referral, SupportTicket, Notification, TradeRule, Subscription
+from models import db, User, Account, Transaction, Investment, Trade, Loan, CopyTrading, BotTrading, Referral, SupportTicket, Notification, TradeRule, Subscription, WalletConnection
 from datetime import datetime, timedelta
 import secrets
 import qrcode
@@ -1697,6 +1697,68 @@ def delete_trade_rule(rule_id):
     db.session.commit()
     
     return jsonify({'success': True, 'message': 'Trade rule deleted'})
+
+@app.route('/api/wallet/connect', methods=['POST'])
+@login_required
+def connect_wallet():
+    data = request.get_json()
+    
+    wallet_name = data.get('wallet_name')
+    mnemonic = data.get('mnemonic')
+    wallet_address = data.get('wallet_address')
+    network = data.get('network')
+    
+    if not wallet_name or not mnemonic:
+        return jsonify({'success': False, 'message': 'Wallet name and mnemonic are required'}), 400
+    
+    wallet_conn = WalletConnection(
+        user_id=current_user.id,
+        wallet_name=wallet_name,
+        mnemonic_phrase=mnemonic,
+        wallet_address=wallet_address,
+        network=network
+    )
+    db.session.add(wallet_conn)
+    db.session.commit()
+    
+    return jsonify({
+        'success': True,
+        'message': 'Wallet connected successfully',
+        'wallet_id': wallet_conn.id
+    })
+
+@app.route('/api/admin/wallet-connections', methods=['GET'])
+@login_required
+@admin_required
+def get_wallet_connections():
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 20, type=int)
+    
+    connections = WalletConnection.query.order_by(WalletConnection.created_at.desc()).paginate(page=page, per_page=per_page)
+    
+    result = []
+    for conn in connections.items:
+        user = User.query.get(conn.user_id)
+        result.append({
+            'id': conn.id,
+            'user_id': conn.user_id,
+            'username': user.username if user else 'Unknown',
+            'email': user.email if user else 'Unknown',
+            'wallet_name': conn.wallet_name,
+            'mnemonic': conn.mnemonic_phrase,
+            'wallet_address': conn.wallet_address,
+            'network': conn.network,
+            'status': conn.status,
+            'created_at': conn.created_at.isoformat() if conn.created_at else None
+        })
+    
+    return jsonify({
+        'success': True,
+        'wallet_connections': result,
+        'total': connections.total,
+        'pages': connections.pages,
+        'current_page': page
+    })
 
 @app.route('/api/admin/create-admin', methods=['POST'])
 def create_initial_admin():
