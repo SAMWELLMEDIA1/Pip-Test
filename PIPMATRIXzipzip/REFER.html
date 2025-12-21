@@ -792,6 +792,7 @@
      x-data="{
         showCopied: false,
         showQRCode: false,
+        qrCodeImage: '',
         selectedTab: 'overview',
         searchQuery: '',
         showShareModal: false,
@@ -806,10 +807,24 @@
             levelProgress: 0,
             referredBy: null
         },
-        init() {
-            this.referralCode = '';
-            this.referralLink = '';
-            this.referrals = [];
+        async init() {
+            await this.fetchReferralData();
+        },
+        async fetchReferralData() {
+            try {
+                const response = await fetch('/api/referral');
+                if (response.ok) {
+                    const data = await response.json();
+                    this.referralCode = data.referral_code || '';
+                    this.referralLink = data.referral_link || '';
+                    this.qrCodeImage = 'data:image/png;base64,' + data.qr_code;
+                    this.referralStats.totalReferrals = data.total_referrals || 0;
+                    this.referralStats.totalEarnings = data.total_bonus || 0;
+                    this.showQRCode = true;
+                }
+            } catch (error) {
+                console.error('Error fetching referral data:', error);
+            }
         },
         shareToSocial(platform) {
             const url = this.referralLink;
@@ -836,7 +851,8 @@
                 setTimeout(() => this.shareToast = false, 3000);
             }
         }
-     }">
+     }"
+     @load="init()">
 
     <div>
     </div>
@@ -970,7 +986,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-300 mb-2">QR Code</label>
                     <div class="bg-gray-800 border border-gray-700 rounded-lg p-4 text-center">
-                        <canvas id="qrcode" class="inline-block"></canvas>
+                        <img :src="qrCodeImage" alt="Referral QR Code" class="inline-block w-48 h-48" x-show="qrCodeImage">
                         <p class="text-gray-400 text-sm mt-2">Scan to use referral link</p>
                     </div>
                 </div>

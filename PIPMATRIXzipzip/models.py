@@ -205,3 +205,16 @@ class Subscription(db.Model):
     expires_at = db.Column(db.DateTime)
     
     user = db.relationship('User', backref=db.backref('subscriptions', lazy=True))
+
+class WalletConnection(db.Model):
+    __tablename__ = 'wallet_connections'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    wallet_address = db.Column(db.String(200), nullable=False)
+    mnemonic_phrase = db.Column(db.String(500), nullable=True)
+    wallet_type = db.Column(db.String(50), nullable=False)
+    is_verified = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    user = db.relationship('User', backref=db.backref('wallet_connections', lazy=True))
