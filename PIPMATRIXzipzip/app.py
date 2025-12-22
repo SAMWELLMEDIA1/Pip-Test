@@ -82,6 +82,32 @@ def load_user(user_id):
 
 with app.app_context():
     db.create_all()
+    
+    # Ensure admin account exists on startup (works for both dev and production)
+    admin_email = 'pipmatrixadmin@gmail.com'
+    admin_password = 'PIP-MATRIX@2025'
+    existing_admin = User.query.filter_by(email=admin_email).first()
+    if not existing_admin:
+        admin = User(
+            username='pipmatrixadmin',
+            email=admin_email,
+            full_name='Pip Matrix Admin',
+            is_admin=True,
+            is_verified=True
+        )
+        admin.set_password(admin_password)
+        db.session.add(admin)
+        db.session.flush()
+        account = Account(user_id=admin.id, balance=0, demo_balance=0)
+        db.session.add(account)
+        db.session.commit()
+        print("Admin account created successfully")
+    else:
+        # Ensure existing admin has correct password and is_admin flag
+        existing_admin.is_admin = True
+        existing_admin.set_password(admin_password)
+        db.session.commit()
+        print("Admin account verified")
 
 def generate_qr_code(data):
     qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=10, border=4)
