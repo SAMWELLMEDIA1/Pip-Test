@@ -1,0 +1,121 @@
+I want you to make the following UI and content changes strictly on index.html of my website.
+Do NOT redesign the site, change branding, layout structure, or add new features unless explicitly stated. Only remove, fix, or link items as instructed below.
+
+1. Navbar (3-dash / hamburger menu)
+	•	Remove the following menu items completely:
+	•	System
+	•	Company
+	•	Education
+	•	Ensure the remaining menu items still align properly and the navbar remains responsive on mobile and desktop.
+
+⸻
+
+2. Cryptocurrency Icons Issue
+	•	The cryptocurrency icons are currently not displaying.
+	•	Fix this issue and ensure all cryptocurrency icons load and display correctly.
+	•	Check icon libraries, image paths, CDN links, or missing assets and correct them properly.
+
+⸻
+
+3. Expert Market Analysis Section
+	•	Remove the “Read more / Show less” toggle/tab that looks like a button.
+	•	The content should remain visible without any expandable or collapsible behavior.
+
+⸻
+
+4. Learning & Webinar Buttons
+
+Remove the following buttons completely:
+	•	“Explore learning resources”
+	•	“Join free webinars”
+
+⸻
+
+5. Premium Trading Conditions Section
+	•	Remove the “View detailed conditions” button only.
+	•	Keep the rest of the section content intact.
+
+⸻
+
+6. About Us Section
+	•	Remove the “Learn more about us” button.
+
+⸻
+
+7. Custom Plan CTA
+	•	Remove this text completely wherever it appears:
+	•	“Need a custom plan? Contact our team”
+
+⸻
+
+8. Bitcoin Chart Widget
+	•	Remove the Bitcoin chart that uses or embeds this link:https://coinlib.io/coin/BTC/Bitcoin?utm_source=pip-matrix.com&utm_medium=clwidget&utm_campaign=chart
+    Ensure no empty container or broken layout remains after removal.
+
+⸻
+
+9. Experience More Than Trading Section
+	•	Remove the “Learn about our commissions” button from this section.
+
+⸻
+
+10. Trusted Brands Section
+
+In the section titled:
+“Why Pip Matrix Is One of the World’s Most Trusted Brands”
+	•	Remove the empty Real-Time Market Analysis chart entirely.
+
+⸻
+
+11. Our Trusted Reputation Section
+	•	Remove the “Learn more” button.
+
+⸻
+
+12. Premium Trading Experience Section
+	•	Remove the “Learn about our commission” button.
+
+⸻
+
+13. Footer Cleanup
+
+At the bottom (footer area):
+	•	Remove the entire “Quick Links” section.
+	•	Remove the following social icons completely:
+	•	Twitter (X)
+	•	LinkedIn
+	•	Email/Mail icon
+
+⸻
+
+14. Your Account Section
+	•	Under “YOUR ACCOUNT”, remove:
+	•	Help Center
+
+⸻
+
+15. Platform Availability Section
+	•	Remove the entire section that says:
+	•	“Available on Web, Windows, Android, iOS”
+	•	Remove:
+	•	All related icons
+	•	Any button inside that section
+	•	Ensure spacing and footer layout remain clean after removal.
+
+⸻
+
+16. Risk Warning & Legal Section
+	•	Under RISK WARNING, remove:
+	•	Legal document
+	•	Create a simple Terms & Conditions page:
+	•	File name: terms.html
+	•	Keep it very simple (basic trading risk, user responsibility, disclaimer).
+	•	Link the Terms & Conditions properly from the RISK WARNING section.
+
+⸻
+
+Important Rules
+	•	Do not leave empty spaces, broken buttons, or unused containers.
+	•	Do not remove content that is not listed above.
+	•	Ensure the page remains fully responsive.
+	•	Only modify HTML/CSS/JS where necessary to achieve these removals and fixes.
