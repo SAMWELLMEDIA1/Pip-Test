@@ -757,9 +757,7 @@ def close_trade(trade_id):
     trade.closed_at = datetime.utcnow()
     
     return_amount = trade.amount + profit_loss
-    if trade.is_demo:
-        current_user.account.demo_balance += return_amount
-    else:
+    if not trade.is_demo:
         current_user.account.balance += return_amount
         current_user.account.total_profit += profit_loss
     
@@ -1114,18 +1112,23 @@ def close_demo_trade(trade_id):
     
     account = Account.query.filter_by(user_id=current_user.id).first()
     
-    price_change_percent = ((exit_price - trade.entry_price) / trade.entry_price) * 100
+    rule = get_applicable_trade_rule(trade.symbol)
     
-    if trade.trade_type == 'sell':
-        price_change_percent = -price_change_percent
-    
-    leveraged_change = price_change_percent * trade.leverage
-    profit_loss = (trade.amount * leveraged_change) / 100
-    
-    if profit_loss > trade.amount:
-        profit_loss = trade.amount * 0.85
-    elif profit_loss < -trade.amount:
-        profit_loss = -trade.amount
+    if rule:
+        profit_loss = trade.amount * (rule.profit_percentage / 100)
+    else:
+        price_change_percent = ((exit_price - trade.entry_price) / trade.entry_price) * 100
+        
+        if trade.trade_type == 'sell':
+            price_change_percent = -price_change_percent
+        
+        leveraged_change = price_change_percent * trade.leverage
+        profit_loss = (trade.amount * leveraged_change) / 100
+        
+        if profit_loss > trade.amount:
+            profit_loss = trade.amount * 0.85
+        elif profit_loss < -trade.amount:
+            profit_loss = -trade.amount
     
     trade.exit_price = exit_price
     trade.profit_loss = profit_loss
