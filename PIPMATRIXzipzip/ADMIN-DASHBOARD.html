@@ -372,7 +372,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-700">
                             <template x-for="user in users" :key="user.id">
-                                <tr class="hover:bg-gray-700/30">
+                                <tr class="hover:bg-gray-700/30 cursor-pointer" @click="selectedUser = user; showUserModal = true">
                                     <td class="px-4 py-3">
                                         <div>
                                             <p class="font-medium" x-text="user.full_name || user.username"></p>
@@ -525,6 +525,56 @@
                 </div>
             </div>
         </div>
+
+        <!-- User Details Modal -->
+        <div x-show="showUserModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" @click.self="showUserModal = false">
+            <div x-show="showUserModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="bg-gray-800 rounded-2xl shadow-2xl border border-gray-700 w-full max-w-md mx-4 overflow-hidden">
+                <div class="p-6 border-b border-gray-700 flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-white">User Details</h3>
+                    <button @click="showUserModal = false" class="text-gray-400 hover:text-white transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4" x-show="selectedUser">
+                    <div class="flex items-center gap-4 pb-4 border-b border-gray-700">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xl font-bold" x-text="(selectedUser?.full_name || selectedUser?.username || '?').charAt(0).toUpperCase()"></div>
+                        <div>
+                            <p class="text-lg font-semibold text-white" x-text="selectedUser?.full_name || selectedUser?.username || 'N/A'"></p>
+                            <p class="text-sm text-gray-400" x-text="selectedUser?.email || 'N/A'"></p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Phone</p>
+                            <p class="text-white font-medium" x-text="selectedUser?.phone || 'Not provided'"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Country</p>
+                            <p class="text-white font-medium" x-text="selectedUser?.country || 'Not provided'"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Balance</p>
+                            <p class="text-green-400 font-bold text-lg" x-text="'$' + (selectedUser?.balance || 0).toLocaleString()"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Demo Balance</p>
+                            <p class="text-gray-300 font-medium" x-text="'$' + (selectedUser?.demo_balance || 0).toLocaleString()"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Joined</p>
+                            <p class="text-white font-medium" x-text="formatDate(selectedUser?.created_at)"></p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">Status</p>
+                            <span :class="selectedUser?.is_verified ? 'bg-green-600/20 text-green-400' : 'bg-gray-600/20 text-gray-400'" class="px-2 py-1 rounded text-xs font-medium" x-text="selectedUser?.is_verified ? 'Verified' : 'Unverified'"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 bg-gray-900/50 border-t border-gray-700">
+                    <button @click="showUserModal = false" class="w-full py-2 bg-gray-700 hover:bg-gray-600 text-white font-medium rounded-lg transition-colors">Close</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -545,6 +595,8 @@
                 subscriptionFilter: 'pending',
                 signupDays: 7,
                 newRule: { asset: '', profit_percentage: 0, start_time: '', end_time: '', apply_all_time: false },
+                selectedUser: null,
+                showUserModal: false,
 
                 async init() {
                     const authCheck = await fetch('/api/auth/check');
