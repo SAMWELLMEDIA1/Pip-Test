@@ -461,9 +461,10 @@
                             <select name="expiration" id="expiration" required
                                     class="block w-full px-3 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700
                                            rounded-lg text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                                <option value="60">1 Minute</option>
+                                <option value="30">30 Seconds</option>
+                                <option value="60" selected>1 Minute</option>
                                 <option value="120">2 Minutes</option>
-                                <option value="300" selected>5 Minutes</option>
+                                <option value="300">5 Minutes</option>
                                 <option value="600">10 Minutes</option>
                                 <option value="900">15 Minutes</option>
                                 <option value="1800">30 Minutes</option>
@@ -806,33 +807,17 @@
             if (data.success) {
                 alpineData.demoBalance = data.new_balance;
                 
-                let timerInterval;
-                let timeLeft = expirationSeconds;
-                
-                function formatTime(seconds) {
-                    if (seconds >= 3600) {
-                        const hrs = Math.floor(seconds / 3600);
-                        const mins = Math.floor((seconds % 3600) / 60);
-                        const secs = seconds % 60;
-                        return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-                    } else if (seconds >= 60) {
-                        const mins = Math.floor(seconds / 60);
-                        const secs = seconds % 60;
-                        return `${mins}:${secs.toString().padStart(2, '0')}`;
-                    }
-                    return `${seconds}s`;
-                }
-                
                 const expirationText = expirationSeconds >= 3600 ? '1 Hour' : 
                                        expirationSeconds >= 1800 ? '30 Minutes' :
                                        expirationSeconds >= 900 ? '15 Minutes' :
                                        expirationSeconds >= 600 ? '10 Minutes' :
                                        expirationSeconds >= 300 ? '5 Minutes' :
-                                       expirationSeconds >= 120 ? '2 Minutes' : '1 Minute';
+                                       expirationSeconds >= 120 ? '2 Minutes' :
+                                       expirationSeconds >= 60 ? '1 Minute' : '30 Seconds';
                 
                 Swal.fire({
-                    icon: 'info',
-                    title: 'Demo Trade Active!',
+                    icon: 'success',
+                    title: 'Trade Placed!',
                     html: `
                         <div class="text-left space-y-2 mb-4">
                             <p><strong>Asset:</strong> ${asset}</p>
@@ -840,34 +825,20 @@
                             <p><strong>Amount:</strong> $${amount.toLocaleString()}</p>
                             <p><strong>Leverage:</strong> ${leverage}x</p>
                             <p><strong>Type:</strong> ${orderType === 'buy' ? 'Buy / Long' : 'Sell / Short'}</p>
-                            <p><strong>Duration:</strong> ${expirationText}</p>
+                            <p><strong>Expires in:</strong> ${expirationText}</p>
                         </div>
-                        <div class="text-center">
-                            <div class="text-2xl font-bold text-yellow-400" id="countdown">${formatTime(timeLeft)}</div>
-                            <p class="text-sm text-gray-400">Trade expires in...</p>
-                        </div>
+                        <p class="text-sm text-gray-400">Trade will auto-close and show results when expired.</p>
                     `,
                     background: '#1f2937',
                     color: '#fff',
-                    showConfirmButton: false,
-                    allowOutsideClick: false,
-                    didOpen: () => {
-                        timerInterval = setInterval(() => {
-                            timeLeft--;
-                            const countdownEl = document.getElementById('countdown');
-                            if (countdownEl) {
-                                countdownEl.textContent = formatTime(timeLeft);
-                            }
-                            if (timeLeft <= 0) {
-                                clearInterval(timerInterval);
-                                closeTrade(data.trade_id, entryPrice, asset, amount, leverage, orderType);
-                            }
-                        }, 1000);
-                    },
-                    willClose: () => {
-                        clearInterval(timerInterval);
-                    }
+                    timer: 2000,
+                    timerProgressBar: true,
+                    showConfirmButton: false
                 });
+                
+                setTimeout(() => {
+                    closeTrade(data.trade_id, entryPrice, asset, amount, leverage, orderType);
+                }, expirationSeconds * 1000);
             } else {
                 Swal.fire({
                     icon: 'error',
