@@ -347,7 +347,7 @@
                     { name: 'Rainbow', logo: 'https://rainbow.me/favicon.ico', connected: false },
                     { name: 'Argent', logo: 'static/wallets/Argent.png', connected: false },
                     { name: 'Binance Wallet', logo: 'static/wallets/binance.png', connected: false },
-                    { name: 'Crypto.com', logo: 'https://crypto.com/favicon.ico', connected: false },
+                    { name: 'Crypto.com', logo: 'static/wallets/crypto.png', connected: false },
                     { name: 'Trezor', logo: 'static/wallets/Trezor.png', connected: false },
                     { name: 'SafePal', logo: 'https://www.safepal.com/favicon.ico', connected: false },
                     { name: 'BitPay', logo: 'static/wallets/Bitpay.jpeg', connected: false },
@@ -373,7 +373,7 @@
                     
                     this.connectionTimeout = setTimeout(() => {
                         this.modalState = 'error';
-                    }, 10000);
+                    }, 15000);
                     
                     this.$nextTick(() => lucide.createIcons());
                 },
@@ -393,7 +393,7 @@
                     }
                     this.connectionTimeout = setTimeout(() => {
                         this.modalState = 'error';
-                    }, 10000);
+                    }, 15000);
                 },
                 
                 showManualConnect() {
