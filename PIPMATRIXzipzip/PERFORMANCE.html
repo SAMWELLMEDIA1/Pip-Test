@@ -127,9 +127,23 @@
 
 
 <script src="static/js/api.js"></script>
+<script>
+async function loadNotifications() {
+    try {
+        const response = await fetch('/api/notifications');
+        const data = await response.json();
+        if (data.success && data.notifications) {
+            const alpineData = Alpine.$data(document.body);
+            alpineData.notifications = data.notifications;
+        }
+    } catch (error) {
+        console.error('Error loading notifications:', error);
+    }
+}
+</script>
 </head>
-<body x-data="{ ...userData(), darkMode: localStorage.theme === 'dark' || !localStorage.theme, sidebarOpen: false }"
-      x-init="init()"
+<body x-data="{ ...userData(), notifications: [], darkMode: localStorage.theme === 'dark' || !localStorage.theme, sidebarOpen: false }"
+      x-init="init(); loadNotifications();"
       :class="{ 'dark': darkMode }"
       class="dark text-gray-100 bg-gray-900" x-cloak>
       <style>
@@ -234,13 +248,12 @@
         </div>
 
         <!-- Notifications -->
-        <div class="relative" x-data="{ notificationOpen: false, notifications: [], notificationCount: 0 }">
+        <div class="relative" x-data="{ notificationOpen: false }">
           <button @click="notificationOpen = !notificationOpen"
                   class="relative p-2 text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
             <i data-lucide="bell" class="w-5 h-5"></i>
-            <template x-if="notificationCount > 0">
-              <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] text-xs font-medium text-white bg-red-500 rounded-full px-1 border-2 border-white dark:border-gray-900"
-                    x-text="notificationCount > 99 ? '99+' : notificationCount"></span>
+            <template x-if="notifications && notifications.length > 0">
+              <span class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] text-xs font-medium text-white bg-red-500 rounded-full px-1 border-2 border-white dark:border-gray-900" x-text="notifications.length > 99 ? '99+' : notifications.length"></span>
             </template>
           </button>
 
@@ -252,33 +265,35 @@
             <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
               <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
                 Notifications
-                <template x-if="notificationCount > 0">
-                  <span class="ml-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 bg-red-500 rounded-full"
-                        x-text="notificationCount"></span>
+                <template x-if="notifications && notifications.length > 0">
+                  <span class="ml-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 bg-red-500 rounded-full" x-text="notifications.length"></span>
                 </template>
               </h3>
             </div>
 
             <div class="max-h-[60vh] overflow-y-auto">
-              <template x-if="notifications.length === 0">
+              <!-- Empty state -->
+              <template x-if="!notifications || notifications.length === 0">
                 <div class="px-4 py-8 text-center">
-                  <i data-lucide="bell-off" class="w-8 h-8 mx-auto text-gray-400 mb-2"></i>
-                  <p class="text-sm text-gray-500 dark:text-gray-400">No notifications yet</p>
+                  <i data-lucide="bell-off" class="w-10 h-10 mx-auto text-gray-400 mb-3"></i>
+                  <p class="text-gray-500 dark:text-gray-400">No notifications yet</p>
+                  <p class="text-sm text-gray-400 dark:text-gray-500">You're all caught up!</p>
                 </div>
               </template>
-              <template x-for="notification in notifications" :key="notification.id">
-                <a href="DASHBOARD.html" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                  <div class="px-4 py-3 bg-blue-50 dark:bg-blue-900/10">
+              <!-- Dynamic notifications -->
+              <template x-for="notification in (notifications || []).slice(0, 5)" :key="notification.id">
+                <a href="#" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                  <div class="px-4 py-3" :class="notification.read ? '' : 'bg-blue-50 dark:bg-blue-900/10'">
                     <div class="flex items-start">
                       <div class="flex-shrink-0 mt-0.5">
-                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-500">
-                          <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span class="flex h-8 w-8 rounded-full items-center justify-center" :class="notification.type === 'success' ? 'bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-500' : 'bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-500'">
+                          <i :data-lucide="notification.type === 'success' ? 'check-circle' : 'info'" class="w-4 h-4"></i>
                         </span>
                       </div>
                       <div class="ml-3 w-0 flex-1">
                         <p class="text-sm font-medium text-gray-900 dark:text-white font-semibold" x-text="notification.title"></p>
                         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2" x-text="notification.message"></p>
-                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500" x-text="notification.time"></p>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500" x-text="notification.time_ago || 'Just now'"></p>
                       </div>
                     </div>
                   </div>
@@ -286,11 +301,9 @@
               </template>
             </div>
 
-            <template x-if="notifications.length > 0">
-              <div class="px-4 py-3 border-t border-gray-200 dark:border-gray-700 text-center">
-                <a href="DASHBOARD.html" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">View all notifications</a>
-              </div>
-            </template>
+            <div class="px-4 py-3 border-t border-gray-200 dark:border-gray-700 text-center">
+              <a href="NOTIFICATIONS.html" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">View all notifications</a>
+            </div>
           </div>
         </div>
 
