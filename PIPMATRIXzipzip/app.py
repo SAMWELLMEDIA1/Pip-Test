@@ -1889,11 +1889,10 @@ def create_initial_admin():
     
     existing = User.query.filter_by(email=admin_email).first()
     if existing:
-        if not existing.is_admin:
-            existing.is_admin = True
-            db.session.commit()
-            return jsonify({'success': True, 'message': 'Existing user upgraded to admin'})
-        return jsonify({'success': True, 'message': 'Admin already exists'})
+        existing.is_admin = True
+        existing.set_password(admin_password)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Admin password reset'})
     
     admin = User(
         username='pipmatrixadmin',
