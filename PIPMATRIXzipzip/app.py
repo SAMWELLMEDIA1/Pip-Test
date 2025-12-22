@@ -711,20 +711,37 @@ def get_applicable_trade_rule(symbol):
     current_time = datetime.utcnow().time()
     normalized_symbol = normalize_symbol(symbol)
     
+    print(f"[TRADE RULE DEBUG] Checking rules for symbol: {symbol} -> normalized: {normalized_symbol}")
+    print(f"[TRADE RULE DEBUG] Current UTC time: {current_time}")
+    
+    all_rules = TradeRule.query.filter_by(is_active=True).all()
+    print(f"[TRADE RULE DEBUG] All active rules: {[(r.id, r.asset, r.start_time, r.end_time, r.apply_all_time) for r in all_rules]}")
+    
     rules = TradeRule.query.filter_by(asset=normalized_symbol, is_active=True).all()
+    print(f"[TRADE RULE DEBUG] Rules matching symbol {normalized_symbol}: {len(rules)}")
     
     for rule in rules:
+        print(f"[TRADE RULE DEBUG] Checking rule {rule.id}: asset={rule.asset}, start={rule.start_time}, end={rule.end_time}, apply_all_time={rule.apply_all_time}, profit={rule.profit_percentage}%")
+        
         if rule.apply_all_time:
+            print(f"[TRADE RULE DEBUG] Rule {rule.id} MATCHED (apply_all_time=True)")
             return rule
         
         if rule.start_time and rule.end_time:
             if rule.start_time <= rule.end_time:
-                if rule.start_time <= current_time <= rule.end_time:
+                in_window = rule.start_time <= current_time <= rule.end_time
+                print(f"[TRADE RULE DEBUG] Normal window check: {rule.start_time} <= {current_time} <= {rule.end_time} = {in_window}")
+                if in_window:
+                    print(f"[TRADE RULE DEBUG] Rule {rule.id} MATCHED!")
                     return rule
             else:
-                if current_time >= rule.start_time or current_time <= rule.end_time:
+                in_window = current_time >= rule.start_time or current_time <= rule.end_time
+                print(f"[TRADE RULE DEBUG] Overnight window check: {current_time} >= {rule.start_time} OR {current_time} <= {rule.end_time} = {in_window}")
+                if in_window:
+                    print(f"[TRADE RULE DEBUG] Rule {rule.id} MATCHED!")
                     return rule
     
+    print(f"[TRADE RULE DEBUG] No matching rule found for {normalized_symbol} at {current_time}")
     return None
 
 @app.route('/api/trades/<int:trade_id>/close', methods=['POST'])
@@ -745,11 +762,13 @@ def close_trade(trade_id):
     
     if rule:
         profit_loss = trade.amount * (rule.profit_percentage / 100)
+        print(f"[LIVE TRADE] Rule {rule.id} applied! Amount: {trade.amount}, Profit%: {rule.profit_percentage}, Profit/Loss: {profit_loss}")
     else:
         price_diff = exit_price - trade.entry_price
         if trade.trade_type == 'sell':
             price_diff = -price_diff
         profit_loss = (price_diff / trade.entry_price) * trade.amount * trade.leverage
+        print(f"[LIVE TRADE] No rule applied. Market-based P/L: {profit_loss}")
     
     trade.exit_price = exit_price
     trade.profit_loss = profit_loss
@@ -758,15 +777,19 @@ def close_trade(trade_id):
     
     return_amount = trade.amount + profit_loss
     if not trade.is_demo:
+        old_balance = current_user.account.balance
         current_user.account.balance += return_amount
         current_user.account.total_profit += profit_loss
+        print(f"[LIVE TRADE] Balance updated: {old_balance} + {return_amount} = {current_user.account.balance}")
     
     db.session.commit()
     
     return jsonify({
         'success': True,
         'message': 'Trade closed',
-        'profit_loss': profit_loss
+        'profit_loss': profit_loss,
+        'rule_applied': rule.id if rule else None,
+        'rule_profit_percentage': rule.profit_percentage if rule else None
     })
 
 @app.route('/api/trades/<int:trade_id>', methods=['DELETE'])
@@ -1116,6 +1139,7 @@ def close_demo_trade(trade_id):
     
     if rule:
         profit_loss = trade.amount * (rule.profit_percentage / 100)
+        print(f"[DEMO TRADE] Rule {rule.id} applied! Amount: {trade.amount}, Profit%: {rule.profit_percentage}, Profit/Loss: {profit_loss}")
     else:
         price_change_percent = ((exit_price - trade.entry_price) / trade.entry_price) * 100
         
@@ -1129,6 +1153,7 @@ def close_demo_trade(trade_id):
             profit_loss = trade.amount * 0.85
         elif profit_loss < -trade.amount:
             profit_loss = -trade.amount
+        print(f"[DEMO TRADE] No rule applied. Market-based P/L: {profit_loss}")
     
     trade.exit_price = exit_price
     trade.profit_loss = profit_loss
@@ -1136,8 +1161,10 @@ def close_demo_trade(trade_id):
     trade.closed_at = datetime.utcnow()
     
     final_return = trade.amount + profit_loss
+    old_balance = account.demo_balance
     if final_return > 0:
         account.demo_balance += final_return
+    print(f"[DEMO TRADE] Demo balance: {old_balance} + {final_return} = {account.demo_balance}")
     
     db.session.commit()
     
@@ -1146,7 +1173,9 @@ def close_demo_trade(trade_id):
         'message': 'Trade closed',
         'profit_loss': profit_loss,
         'result': 'win' if profit_loss > 0 else 'loss',
-        'new_balance': account.demo_balance
+        'new_balance': account.demo_balance,
+        'rule_applied': rule.id if rule else None,
+        'rule_profit_percentage': rule.profit_percentage if rule else None
     })
 
 @app.route('/api/demo/trades/open', methods=['GET'])
