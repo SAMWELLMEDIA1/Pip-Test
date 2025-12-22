@@ -1776,88 +1776,78 @@ def get_wallet_connections():
 @app.route('/api/experts', methods=['GET'])
 @login_required
 def get_experts():
-    experts = [
-        {
-            'id': 1,
-            'name': 'Alex Trading Pro',
-            'username': 'alex_pro',
-            'avatar': 'A',
-            'experience': '5+ years',
-            'win_rate': 68.5,
-            'monthly_return': 12.3,
-            'total_followers': 324,
-            'trades_executed': 1250,
-            'risk_level': 'Medium',
-            'strategy': 'Swing Trading',
-            'min_allocation': 100,
-            'verified': True
-        },
-        {
-            'id': 2,
-            'name': 'Sarah Day Trader',
-            'username': 'sarah_dt',
-            'avatar': 'S',
-            'experience': '8+ years',
-            'win_rate': 71.2,
-            'monthly_return': 15.8,
-            'total_followers': 512,
-            'trades_executed': 2100,
-            'risk_level': 'High',
-            'strategy': 'Day Trading',
-            'min_allocation': 500,
-            'verified': True
-        },
-        {
-            'id': 3,
-            'name': 'Mike Momentum',
-            'username': 'mike_momentum',
-            'avatar': 'M',
-            'experience': '3+ years',
-            'win_rate': 64.1,
-            'monthly_return': 8.5,
-            'total_followers': 187,
-            'trades_executed': 850,
-            'risk_level': 'Low',
-            'strategy': 'Trend Following',
-            'min_allocation': 50,
-            'verified': True
-        },
-        {
-            'id': 4,
-            'name': 'Emma Value Investor',
-            'username': 'emma_value',
-            'avatar': 'E',
-            'experience': '10+ years',
-            'win_rate': 72.9,
-            'monthly_return': 18.2,
-            'total_followers': 678,
-            'trades_executed': 3200,
-            'risk_level': 'Low',
-            'strategy': 'Value Investing',
-            'min_allocation': 1000,
-            'verified': True
-        },
-        {
-            'id': 5,
-            'name': 'John Quick Trades',
-            'username': 'john_quick',
-            'avatar': 'J',
-            'experience': '4+ years',
-            'win_rate': 66.7,
-            'monthly_return': 11.0,
-            'total_followers': 256,
-            'trades_executed': 1600,
-            'risk_level': 'Medium',
-            'strategy': 'Scalping',
-            'min_allocation': 200,
-            'verified': False
-        }
+    import random
+    page = request.args.get('page', 1, type=int)
+    per_page = 12
+    
+    all_experts = [
+        {'id': 1, 'name': 'Ethan Guiler', 'username': 'ethan_g', 'avatar': 'E', 'experience': '7+ years', 'win_rate': 88.0, 'monthly_return': 22.5, 'total_followers': 10000, 'trades_executed': 4500, 'active_trades': 5, 'risk_level': 'Medium', 'strategy': 'Swing Trading', 'min_allocation': 1000, 'verified': True},
+        {'id': 2, 'name': 'Sarah Day Trader', 'username': 'sarah_dt', 'avatar': 'S', 'experience': '8+ years', 'win_rate': 71.2, 'monthly_return': 15.8, 'total_followers': 8500, 'trades_executed': 5200, 'active_trades': 8, 'risk_level': 'High', 'strategy': 'Day Trading', 'min_allocation': 500, 'verified': True},
+        {'id': 3, 'name': 'Mike Momentum', 'username': 'mike_momentum', 'avatar': 'M', 'experience': '3+ years', 'win_rate': 64.1, 'monthly_return': 8.5, 'total_followers': 3200, 'trades_executed': 2100, 'active_trades': 3, 'risk_level': 'Low', 'strategy': 'Trend Following', 'min_allocation': 500, 'verified': True},
+        {'id': 4, 'name': 'Emma Value Investor', 'username': 'emma_value', 'avatar': 'E', 'experience': '10+ years', 'win_rate': 82.9, 'monthly_return': 18.2, 'total_followers': 7850, 'trades_executed': 6800, 'active_trades': 6, 'risk_level': 'Low', 'strategy': 'Value Investing', 'min_allocation': 1000, 'verified': True},
+        {'id': 5, 'name': 'John Quick Trades', 'username': 'john_quick', 'avatar': 'J', 'experience': '4+ years', 'win_rate': 76.7, 'monthly_return': 14.0, 'total_followers': 5600, 'trades_executed': 3800, 'active_trades': 12, 'risk_level': 'High', 'strategy': 'Scalping', 'min_allocation': 200, 'verified': True},
+        {'id': 6, 'name': 'Lisa Crypto Queen', 'username': 'lisa_crypto', 'avatar': 'L', 'experience': '6+ years', 'win_rate': 79.4, 'monthly_return': 25.3, 'total_followers': 12000, 'trades_executed': 3900, 'active_trades': 7, 'risk_level': 'High', 'strategy': 'Swing Trading', 'min_allocation': 2000, 'verified': True},
+        {'id': 7, 'name': 'David Bulls', 'username': 'david_bulls', 'avatar': 'D', 'experience': '9+ years', 'win_rate': 85.1, 'monthly_return': 19.7, 'total_followers': 9200, 'trades_executed': 7100, 'active_trades': 4, 'risk_level': 'Medium', 'strategy': 'Day Trading', 'min_allocation': 1500, 'verified': True},
+        {'id': 8, 'name': 'Rachel Options', 'username': 'rachel_opt', 'avatar': 'R', 'experience': '5+ years', 'win_rate': 73.2, 'monthly_return': 12.1, 'total_followers': 4300, 'trades_executed': 2950, 'active_trades': 9, 'risk_level': 'Low', 'strategy': 'Trend Following', 'min_allocation': 750, 'verified': True},
+        {'id': 9, 'name': 'Chris Scalper', 'username': 'chris_scalp', 'avatar': 'C', 'experience': '2+ years', 'win_rate': 68.5, 'monthly_return': 16.4, 'total_followers': 2800, 'trades_executed': 1600, 'active_trades': 15, 'risk_level': 'High', 'strategy': 'Scalping', 'min_allocation': 300, 'verified': False},
+        {'id': 10, 'name': 'Nina Algorithmic', 'username': 'nina_algo', 'avatar': 'N', 'experience': '12+ years', 'win_rate': 89.3, 'monthly_return': 28.6, 'total_followers': 15000, 'trades_executed': 9500, 'active_trades': 2, 'risk_level': 'Low', 'strategy': 'Value Investing', 'min_allocation': 5000, 'verified': True},
+        {'id': 11, 'name': 'Mark Volatility', 'username': 'mark_vol', 'avatar': 'M', 'experience': '7+ years', 'win_rate': 72.8, 'monthly_return': 20.2, 'total_followers': 6700, 'trades_executed': 4200, 'active_trades': 11, 'risk_level': 'High', 'strategy': 'Day Trading', 'min_allocation': 800, 'verified': True},
+        {'id': 12, 'name': 'Jessica Long Hold', 'username': 'jess_hold', 'avatar': 'J', 'experience': '8+ years', 'win_rate': 80.6, 'monthly_return': 11.9, 'total_followers': 5100, 'trades_executed': 820, 'active_trades': 6, 'risk_level': 'Low', 'strategy': 'Value Investing', 'min_allocation': 2500, 'verified': True},
+        {'id': 13, 'name': 'Tom Trend Master', 'username': 'tom_trend', 'avatar': 'T', 'experience': '6+ years', 'win_rate': 75.4, 'monthly_return': 13.8, 'total_followers': 4900, 'trades_executed': 3400, 'active_trades': 5, 'risk_level': 'Medium', 'strategy': 'Trend Following', 'min_allocation': 1200, 'verified': True},
+        {'id': 14, 'name': 'Angela Futures', 'username': 'angela_fut', 'avatar': 'A', 'experience': '11+ years', 'win_rate': 86.2, 'monthly_return': 24.5, 'total_followers': 11000, 'trades_executed': 8200, 'active_trades': 3, 'risk_level': 'Medium', 'strategy': 'Day Trading', 'min_allocation': 3000, 'verified': True},
+        {'id': 15, 'name': 'Ryan Quick Flip', 'username': 'ryan_flip', 'avatar': 'R', 'experience': '3+ years', 'win_rate': 70.1, 'monthly_return': 17.3, 'total_followers': 3600, 'trades_executed': 2200, 'active_trades': 10, 'risk_level': 'High', 'strategy': 'Scalping', 'min_allocation': 400, 'verified': False},
+        {'id': 16, 'name': 'Victoria Premium', 'username': 'victoria_p', 'avatar': 'V', 'experience': '9+ years', 'win_rate': 87.5, 'monthly_return': 26.1, 'total_followers': 13500, 'trades_executed': 7800, 'active_trades': 4, 'risk_level': 'Medium', 'strategy': 'Swing Trading', 'min_allocation': 2000, 'verified': True},
+        {'id': 17, 'name': 'Kevin Momentum', 'username': 'kevin_mom', 'avatar': 'K', 'experience': '5+ years', 'win_rate': 74.3, 'monthly_return': 15.6, 'total_followers': 4200, 'trades_executed': 3100, 'active_trades': 7, 'risk_level': 'Medium', 'strategy': 'Trend Following', 'min_allocation': 900, 'verified': True},
+        {'id': 18, 'name': 'Sophie Swing Pro', 'username': 'sophie_swing', 'avatar': 'S', 'experience': '7+ years', 'win_rate': 81.7, 'monthly_return': 19.4, 'total_followers': 8900, 'trades_executed': 5600, 'active_trades': 5, 'risk_level': 'Medium', 'strategy': 'Swing Trading', 'min_allocation': 1500, 'verified': True},
+        {'id': 19, 'name': 'Alex Hedge', 'username': 'alex_hedge', 'avatar': 'A', 'experience': '10+ years', 'win_rate': 83.4, 'monthly_return': 14.2, 'total_followers': 7200, 'trades_executed': 6100, 'active_trades': 3, 'risk_level': 'Low', 'strategy': 'Value Investing', 'min_allocation': 3500, 'verified': True},
+        {'id': 20, 'name': 'Brandon Flash', 'username': 'brandon_flash', 'avatar': 'B', 'experience': '4+ years', 'win_rate': 69.8, 'monthly_return': 18.9, 'total_followers': 3400, 'trades_executed': 2700, 'active_trades': 14, 'risk_level': 'High', 'strategy': 'Scalping', 'min_allocation': 350, 'verified': False},
     ]
+    
+    total = len(all_experts)
+    start = (page - 1) * per_page
+    end = start + per_page
+    experts = all_experts[start:end]
     
     return jsonify({
         'success': True,
         'experts': experts,
-        'total': len(experts)
+        'total': total,
+        'page': page,
+        'per_page': per_page,
+        'has_more': end < total
+    })
+
+@app.route('/api/copy-trade', methods=['POST'])
+@login_required
+def copy_trade():
+    import random
+    data = request.json
+    expert_id = data.get('expert_id')
+    expert_name = data.get('expert_name')
+    
+    symbols = ['BTC/USD', 'ETH/USD', 'XRP/USD', 'SOL/USD', 'DOGE/USD', 'ADA/USD', 'MATIC/USD', 'LINK/USD', 'BNB/USD', 'AVAX/USD']
+    sides = ['BUY', 'SELL']
+    
+    signals = []
+    for i in range(5):
+        signal = {
+            'id': i + 1,
+            'symbol': random.choice(symbols),
+            'side': random.choice(sides),
+            'entry_price': round(random.uniform(100, 100000), 2),
+            'take_profit': round(random.uniform(102, 105), 2),
+            'stop_loss': round(random.uniform(95, 98), 2),
+            'confidence': random.choice(['High', 'Medium', 'Low']),
+            'timestamp': datetime.now().isoformat()
+        }
+        signals.append(signal)
+    
+    return jsonify({
+        'success': True,
+        'expert_id': expert_id,
+        'expert_name': expert_name,
+        'signals': signals,
+        'message': f'Generated 5 trading signals from {expert_name}'
     })
 
 @app.route('/api/admin/create-admin', methods=['POST'])
