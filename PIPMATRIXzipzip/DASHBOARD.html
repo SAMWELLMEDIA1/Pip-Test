@@ -161,11 +161,14 @@ function dashboardData() {
     notifications: [],
     loading: true,
     actualDemoBalance: 10000,
+    referralLink: '',
+    showCopied: false,
     
     async init() {
       await this.loadUserData();
       await this.loadNotifications();
       await this.loadDemoBalance();
+      await this.loadReferral();
     },
     
     async loadDemoBalance() {
@@ -182,13 +185,34 @@ function dashboardData() {
     
     async loadNotifications() {
       try {
-        const response = await api.request('/notifications');
-        if (response.success && response.notifications) {
-          this.notifications = response.notifications;
+        const response = await fetch('/api/notifications');
+        const data = await response.json();
+        if (data.success && data.notifications) {
+          this.notifications = data.notifications;
         }
       } catch (error) {
         console.error('Error loading notifications:', error);
         this.notifications = [];
+      }
+    },
+    
+    async loadReferral() {
+      try {
+        const response = await fetch('/api/referral');
+        const data = await response.json();
+        if (data.referral_link) {
+          this.referralLink = data.referral_link;
+        }
+      } catch (error) {
+        console.error('Error loading referral:', error);
+      }
+    },
+    
+    copyReferralLink() {
+      if (this.referralLink) {
+        navigator.clipboard.writeText(this.referralLink);
+        this.showCopied = true;
+        setTimeout(() => { this.showCopied = false; }, 2000);
       }
     },
     
@@ -2089,10 +2113,10 @@ function dashboardData() {
              <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 sm:p-6 mt-4">
                 <h4 class="font-semibold mb-2 text-gray-900 dark:text-white text-sm sm:text-base">Personal Referral Link</h4>
                 <div class="flex flex-col sm:flex-row items-stretch gap-2">
-                    <input type="text" class="form-input flex-1 rounded border-gray-300 dark:bg-gray-900 dark:border-gray-700 text-white text-xs sm:text-sm min-w-0" value="https://demo.remedydevcodes.online/ref/real12" readonly>
-                    <button class="bg-blue-600 text-white px-4 py-2 rounded text-xs sm:text-sm whitespace-nowrap" x-on:click="navigator.clipboard.writeText('https://demo.remedydevcodes.online/ref/real12'); showCopied = true">Copy</button>
+                    <input type="text" class="form-input flex-1 rounded border-gray-300 dark:bg-gray-900 dark:border-gray-700 text-white text-xs sm:text-sm min-w-0" :value="referralLink || 'Loading...'" readonly>
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded text-xs sm:text-sm whitespace-nowrap" @click="copyReferralLink()">Copy</button>
                 </div>
-                <p x-show="showCopied" class="text-xs sm:text-sm text-green-500 mt-1">Copied to clipboard!</p>
+                <p x-show="showCopied" x-transition class="text-xs sm:text-sm text-green-500 mt-1">Copied to clipboard!</p>
             </div>
 
             </div>
@@ -2372,17 +2396,17 @@ function dashboardData() {
       <span class="text-xs mt-1 text-gray-500 group-hover:text-blue-600">Language</span>
     </div>
 
-    <a href="DEPOSIT.html"
+    <a href="DASHBOARD.html"
        class="group flex flex-col items-center relative">
       <div class="p-2 rounded-xl transition-all duration-300 ease-out
                   hover:bg-gray-100 dark:hover:bg-gray-800">
-        <i data-lucide="banknote" class="w-6 h-6
-           text-gray-500 group-hover:text-blue-600 dark:text-gray-400 dark:group-hover:text-blue-400
+        <i data-lucide="home" class="w-6 h-6
+           text-blue-600 dark:text-blue-400
            transition-colors duration-300"></i>
       </div>
       <span class="text-xs font-medium mt-1
-            text-gray-500 group-hover:text-blue-600 dark:text-gray-400 dark:group-hover:text-blue-400
-            transition-colors duration-300">Deposit</span>
+            text-blue-600 dark:text-blue-400
+            transition-colors duration-300">Home</span>
     </a>
 
     <a href="PROFILE.html"
@@ -2423,11 +2447,11 @@ function dashboardData() {
 
 
 
-   <a href="DASHBOARD.html"
+   <a href="DEPOSIT.html"
    class="flex flex-col items-center
-          text-blue-600 hover:text-blue-600">
- <i data-lucide="home" class="w-6 h-6 transition-colors duration-200"></i>
-  <span class="text-xs mt-1">Home</span>
+          text-gray-500 hover:text-blue-600">
+ <i data-lucide="banknote" class="w-6 h-6 transition-colors duration-200"></i>
+  <span class="text-xs mt-1">Deposit</span>
 </a>
   </div>
 
