@@ -1385,6 +1385,39 @@ def get_admin_users():
         'current_page': page
     })
 
+@app.route('/api/admin/users/<int:user_id>', methods=['DELETE'])
+@login_required
+@admin_required
+def delete_user(user_id):
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'success': False, 'message': 'User not found'}), 404
+    if user.is_admin:
+        return jsonify({'success': False, 'message': 'Cannot delete admin accounts'}), 403
+    
+    db.session.delete(user)
+    db.session.commit()
+    return jsonify({'success': True, 'message': 'User deleted successfully'})
+
+@app.route('/api/admin/users/<int:user_id>/reset-password', methods=['POST'])
+@login_required
+@admin_required
+def reset_user_password(user_id):
+    data = request.get_json()
+    new_password = data.get('new_password')
+    if not new_password or len(new_password) < 6:
+        return jsonify({'success': False, 'message': 'Password must be at least 6 characters'}), 400
+    
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'success': False, 'message': 'User not found'}), 404
+    if user.is_admin:
+        return jsonify({'success': False, 'message': 'Cannot reset admin passwords from here'}), 403
+    
+    user.set_password(new_password)
+    db.session.commit()
+    return jsonify({'success': True, 'message': 'Password reset successfully'})
+
 @app.route('/api/admin/new-signups', methods=['GET'])
 @login_required
 @admin_required
