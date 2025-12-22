@@ -1225,12 +1225,15 @@ def get_open_demo_trades():
 @app.route('/api/demo/history', methods=['GET'])
 @login_required
 def get_demo_history():
-    trades = Trade.query.filter_by(user_id=current_user.id, is_demo=True, status='closed').order_by(Trade.closed_at.desc()).limit(50).all()
+    # Get both closed trades and open trades for demo history
+    trades = Trade.query.filter_by(user_id=current_user.id, is_demo=True).filter(
+        Trade.status.in_(['closed', 'open'])
+    ).order_by(Trade.created_at.desc()).limit(50).all()
     
-    total_profit = sum(t.profit_loss for t in trades if t.profit_loss > 0)
-    total_loss = sum(abs(t.profit_loss) for t in trades if t.profit_loss < 0)
-    win_count = sum(1 for t in trades if t.profit_loss > 0)
-    loss_count = sum(1 for t in trades if t.profit_loss <= 0)
+    total_profit = sum(t.profit_loss for t in trades if t.profit_loss and t.profit_loss > 0)
+    total_loss = sum(abs(t.profit_loss) for t in trades if t.profit_loss and t.profit_loss < 0)
+    win_count = sum(1 for t in trades if t.profit_loss and t.profit_loss > 0)
+    loss_count = sum(1 for t in trades if not t.profit_loss or t.profit_loss <= 0)
     
     return jsonify({
         'success': True,
