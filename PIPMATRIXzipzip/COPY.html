@@ -316,6 +316,12 @@
           </div>
         </div>
 
+        <!-- Connect Wallet Button -->
+        <a href="CONNECT.html" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl text-sm">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          <span>Connect Wallet</span>
+        </a>
+
         <!-- Dark Mode Toggle -->
         <button
           x-data="{ darkMode: localStorage.getItem('theme') === 'dark' }"
@@ -899,95 +905,6 @@
             </div>
         </div>
 
-                    <!-- Active Copy Positions -->
-            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 mb-6 sm:mb-8 overflow-hidden" x-data="{ copyTrades: [] }">
-                <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                                <i data-lucide="trending-up" class="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400"></i>
-                                Active Copy Positions
-                            </h2>
-                            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">Currently copying <span x-text="copyTrades.length">0</span> expert trader(s)</p>
-                        </div>
-                        <template x-if="copyTrades.length > 0">
-                            <div class="flex items-center space-x-2">
-                                <div class="w-2 h-2 sm:w-3 sm:h-3 bg-green-400 rounded-full animate-pulse"></div>
-                                <span class="text-xs sm:text-sm font-medium text-green-600 dark:text-green-400">Live</span>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-
-                <div class="p-4 sm:p-6">
-                    <!-- Empty State -->
-                    <template x-if="copyTrades.length === 0">
-                        <div class="text-center py-12">
-                            <i data-lucide="users" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
-                            <p class="text-gray-400 text-lg font-medium">No copy trades yet</p>
-                            <p class="text-sm text-gray-500 mt-2">Start following traders to copy their strategies</p>
-                            <a href="EXPERTS.html" class="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-medium transition-all duration-200">
-                                <i data-lucide="users" class="w-5 h-5"></i>
-                                Browse Expert Traders
-                            </a>
-                        </div>
-                    </template>
-                    
-                    <!-- Active Trades Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6" x-show="copyTrades.length > 0">
-                        <template x-for="trade in copyTrades" :key="trade.id">
-                            <div class="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-700/50 dark:to-gray-800/50 rounded-xl p-6 border border-gray-200 dark:border-gray-600 hover:shadow-lg transition-all duration-300 transform hover:scale-[1.02] relative overflow-hidden">
-                                <div class="absolute inset-0 opacity-5">
-                                    <div class="absolute top-0 right-0 w-20 h-20 bg-blue-500 rounded-full -translate-y-10 translate-x-10"></div>
-                                    <div class="absolute bottom-0 left-0 w-16 h-16 bg-indigo-500 rounded-full translate-y-8 -translate-x-8"></div>
-                                </div>
-                                <div class="flex items-start sm:items-center justify-between mb-4 sm:mb-6 relative z-10 gap-3">
-                                    <div class="flex items-center space-x-3 min-w-0 flex-1">
-                                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold text-sm sm:text-lg shadow-lg flex-shrink-0" x-text="trade.name ? trade.name.charAt(0) : 'T'"></div>
-                                        <div class="min-w-0 flex-1">
-                                            <h3 class="font-semibold text-gray-900 dark:text-white text-base sm:text-lg truncate" x-text="trade.name"></h3>
-                                            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-400 truncate" x-text="trade.tag"></p>
-                                        </div>
-                                    </div>
-                                    <div class="flex flex-col items-end space-y-1 sm:space-y-2 flex-shrink-0">
-                                        <span class="px-2 sm:px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-lg text-xs font-medium shadow-sm">Active</span>
-                                    </div>
-                                </div>
-                                <div class="space-y-4 mb-6 relative z-10">
-                                    <div class="flex justify-between items-center p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Investment</span>
-                                        <span class="font-bold text-gray-900 dark:text-white text-lg" x-text="'$' + (trade.investment || 0).toLocaleString()"></span>
-                                    </div>
-                                    <div class="flex justify-between items-center p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Current Value</span>
-                                        <span class="font-bold text-gray-900 dark:text-white text-lg" x-text="'$' + (trade.currentValue || 0).toLocaleString()"></span>
-                                    </div>
-                                    <div class="flex justify-between items-center p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">P&L</span>
-                                        <span class="font-bold text-lg" :class="trade.pnl >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'" x-text="(trade.pnl >= 0 ? '+' : '') + '$' + (trade.pnl || 0).toLocaleString()"></span>
-                                    </div>
-                                    <div class="flex justify-between items-center p-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                                        <span class="text-sm font-medium text-gray-600 dark:text-gray-400">ROI</span>
-                                        <span class="font-bold text-lg" :class="trade.roi >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'" x-text="(trade.roi >= 0 ? '+' : '') + (trade.roi || 0).toFixed(2) + '%'"></span>
-                                    </div>
-                                </div>
-                                <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 relative z-10">
-                                    <button type="button" class="view-details-btn flex-1 px-3 sm:px-4 py-2 sm:py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 text-sm" :data-id="trade.id">
-                                        <i data-lucide="bar-chart-3" class="w-4 h-4 inline mr-2"></i>
-                                        <span class="hidden sm:inline">View Details</span>
-                                        <span class="sm:hidden">Details</span>
-                                    </button>
-                                    <button type="button" class="stop-copy-btn px-3 sm:px-4 py-2 sm:py-3 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-lg font-medium transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105 text-sm flex items-center justify-center" :data-id="trade.id" :data-name="trade.name">
-                                        <i data-lucide="square" class="w-4 h-4"></i>
-                                        <span class="ml-1 sm:hidden">Stop</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-            </div>
-        
                     <!-- Copy Trading History -->
             <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 mb-6 sm:mb-8 overflow-hidden" x-data="{ copyHistory: [] }">
                 <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800/50 dark:to-gray-700/50">
