@@ -4,46 +4,6 @@
     <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    
-    <!-- SEO Meta Tags -->
-    <title>PipMatrix - Professional Trading Platform with Ultra-Fast Execution</title>
-    <meta name="description" content="Professional trading platform offering institutional-grade trading tools for Forex, Cryptocurrencies, Commodities, Indices, Stocks, Real Estate and ETFs with ultra-fast execution, tight spreads, and advanced trading features designed for serious traders.">
-    <meta name="keywords" content="trading platform, forex trading, crypto trading, investment platform, stock trading, commodity trading, indices trading, trading tools, professional traders, copy trading">
-    <meta name="author" content="PipMatrix Trading">
-    <meta name="theme-color" content="#3B82F6">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    
-    <!-- Open Graph / Social Media Tags -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://pipmatrix.com">
-    <meta property="og:title" content="PipMatrix - Professional Trading Platform">
-    <meta property="og:description" content="Experience institutional-grade trading with ultra-fast execution, tight spreads, and advanced tools designed for serious traders.">
-    <meta property="og:image" content="https://pipmatrix.com/images/LOGO.jpeg">
-    <meta property="og:site_name" content="PipMatrix">
-    <meta property="og:locale" content="en_US">
-    
-    <!-- Twitter Card Tags -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://pipmatrix.com">
-    <meta property="twitter:title" content="PipMatrix - Professional Trading Platform">
-    <meta property="twitter:description" content="Professional trading platform offering Forex, Crypto, Stocks, Commodities & more with institutional-grade tools.">
-    <meta property="twitter:image" content="https://pipmatrix.com/images/LOGO.jpeg">
-    
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://pipmatrix.com">
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href="images/LOGO.jpeg">
-    <link rel="shortcut icon" type="image/jpeg" href="images/LOGO.jpeg">
-    <link rel="apple-touch-icon" href="images/LOGO.jpeg">
-    
-    <!-- Additional SEO -->
-    <meta name="robots" content="index, follow">
-    <meta name="googlebot" content="index, follow">
-    <meta name="language" content="English">
-    <meta name="revisit-after" content="7 days">
-    <meta name="copyright" content="PipMatrix Trading Platform">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -276,7 +236,7 @@
                 <!-- Logo -->
                 <div class="flex-shrink-0">
                     <a href="INDEX.html" class="flex items-center">
-                        <img class="h-12 sm:h-16 w-auto" src="images/LOGO.jpeg" alt="Pip Matrix">
+                        <img class="h-8 w-auto" src="images/LOGO.jpeg" alt="Pip Matrix">
                     </a>
                 </div>
 
@@ -298,36 +258,6 @@
                         </div>
                     </div>
 
-                    <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" @click.away="open = false" class="group inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-200 hover:text-white focus:outline-none">
-                            <span>System</span>
-                            <svg class="ml-2 h-4 w-4 text-gray-400 group-hover:text-gray-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
-                        <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-1" class="absolute left-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-dark-300 ring-1 ring-black ring-opacity-5 z-50" style="display: none;">
-                            <a href="STOCK.html" class="block px-4 py-2 text-sm text-gray-200 hover:bg-dark-200">Trade</a>
-                            <a href="COPY.html" class="block px-4 py-2 text-sm text-gray-200 hover:bg-dark-200">Copy Trading</a>
-                            <a href="BOT.html" class="block px-4 py-2 text-sm text-gray-200 hover:bg-dark-200">Automated Trading</a>
-                        </div>
-                    </div>
-
-                    <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" @click.away="open = false" class="group inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-200 hover:text-white focus:outline-none">
-                            <span>Company</span>
-                            <svg class="ml-2 h-4 w-4 text-gray-400 group-hover:text-gray-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                            </svg>
-                        </button>
-                        <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-1" class="absolute left-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-dark-300 ring-1 ring-black ring-opacity-5 z-50" style="display: none;">
-                            <a href="INDEX.html" class="block px-4 py-2 text-sm text-gray-200 hover:bg-dark-200">About Us</a>
-                            <a href="INDEX.html" class="block px-4 py-2 text-sm text-gray-200 hover:bg-dark-200">Why Us</a>
-                            <a href="SUPPORT.html" class="block px-4 py-2 text-sm text-gray-200 hover:bg-dark-200">FAQ</a>
-                            <a href="INDEX.html" class="block px-4 py-2 text-sm text-gray-200 hover:bg-dark-200">Legal & Regulation</a>
-                        </div>
-                    </div>
-
-                    <a href="INDEX.html" class="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-200 hover:text-white">Education</a>
                     <a href="SUPPORT.html" class="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-200 hover:text-white">Contact</a>
                 </nav>
 
@@ -420,36 +350,6 @@
                     </div>
                 </div>
 
-                <div x-data="{ open: false }" class="py-1">
-                    <button @click="open = !open" class="w-full flex justify-between items-center px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">
-                        <span>System</span>
-                        <svg class="h-4 w-4 text-gray-400" :class="{'transform rotate-180': open}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                        </svg>
-                    </button>
-                    <div x-show="open" class="pl-4">
-                        <a href="STOCK.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Trade</a>
-                        <a href="COPY.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Copy Trading</a>
-                        <a href="BOT.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Automated Trading</a>
-                    </div>
-                </div>
-
-                <div x-data="{ open: false }" class="py-1">
-                    <button @click="open = !open" class="w-full flex justify-between items-center px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">
-                        <span>Company</span>
-                        <svg class="h-4 w-4 text-gray-400" :class="{'transform rotate-180': open}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                        </svg>
-                    </button>
-                    <div x-show="open" class="pl-4">
-                        <a href="INDEX.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">About Us</a>
-                        <a href="INDEX.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Why Us</a>
-                        <a href="SUPPORT.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">FAQ</a>
-                        <a href="INDEX.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Legal & Regulation</a>
-                    </div>
-                </div>
-
-                <a href="INDEX.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Education</a>
                 <a href="SUPPORT.html" class="block px-4 py-2 text-sm text-gray-300 hover:bg-gray-700">Contact</a>
 
                 <!-- Language Selector (Mobile) -->
@@ -1009,13 +909,9 @@
                             </div>
                             <div class="flex-1">
                                 <h4 class="text-lg font-medium text-white">Daily Market <span class="text-emerald-400">Updates</span></h4>
-                                <p class="mt-2 text-gray-300" :class="expanded ? '' : 'line-clamp-2'">
+                                <p class="mt-2 text-gray-300">
                                     Receive daily market analysis directly to your inbox. Our team of expert analysts provide actionable insights on market trends, price movements, and trading opportunities across all major asset classes.
                                 </p>
-                                <button @click="expanded = !expanded" class="mt-2 px-3 py-1 text-xs font-semibold bg-gradient-to-r from-emerald-700 to-blue-700 hover:from-emerald-600 hover:to-blue-600 text-white rounded-full transition duration-300 focus:outline-none">
-                                    <span x-show="!expanded">Read more</span>
-                                    <span x-show="expanded">Show less</span>
-                                </button>
                             </div>
                         </div>
 
@@ -1028,13 +924,9 @@
                             </div>
                             <div class="flex-1">
                                 <h4 class="text-lg font-medium text-white">Premium Trading <span class="text-blue-400">Tools</span></h4>
-                                <p class="mt-2 text-gray-300" :class="expanded ? '' : 'line-clamp-2'">
+                                <p class="mt-2 text-gray-300">
                                     Access advanced trading tools designed for all experience levels. Our platform offers customizable solutions to meet diverse trading needs and styles, with multi-language support for international traders.
                                 </p>
-                                <button @click="expanded = !expanded" class="mt-2 px-3 py-1 text-xs font-semibold bg-gradient-to-r from-blue-700 to-blue-700 hover:from-blue-600 hover:to-blue-600 text-white rounded-full transition duration-300 focus:outline-none">
-                                    <span x-show="!expanded">Read more</span>
-                                    <span x-show="expanded">Show less</span>
-                                </button>
                             </div>
                         </div>
 
@@ -1047,23 +939,13 @@
                             </div>
                             <div class="flex-1">
                                 <h4 class="text-lg font-medium text-white">Funds <span class="text-blue-400">Protection</span></h4>
-                                <p class="mt-2 text-gray-300" :class="expanded ? '' : 'line-clamp-2'">
+                                <p class="mt-2 text-gray-300">
                                     Your security is our priority. We provide industry-leading insurance protection for client funds up to $1,000,000, ensuring your investments are protected against unforeseen circumstances.
                                 </p>
-                                <button @click="expanded = !expanded" class="mt-2 px-3 py-1 text-xs font-semibold bg-gradient-to-r from-blue-700 to-blue-700 hover:from-blue-600 hover:to-blue-600 text-white rounded-full transition duration-300 focus:outline-none">
-                                    <span x-show="!expanded">Read more</span>
-                                    <span x-show="expanded">Show less</span>
-                                </button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="mt-8 text-center">
-                        <a href="LOGIN.html" class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-lg transition duration-300 transform hover:-translate-y-1">
-                            Learn more about our services
-                            <i class="fas fa-arrow-right ml-2"></i>
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>
@@ -1298,16 +1180,6 @@
                     </p>
                 </div>
 
-                <div class="flex flex-wrap gap-4 mt-4">
-                    <a href="INDEX.html" class="inline-flex items-center px-5 py-2 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition duration-150">
-                        Explore learning resources
-                        <i class="fas fa-graduation-cap ml-2"></i>
-                    </a>
-                    <a href="LOGIN.html" class="inline-flex items-center px-5 py-2 border border-gray-700 text-base font-medium rounded-md text-gray-300 hover:text-white hover:border-gray-500 transition duration-150">
-                        Join free webinars
-                        <i class="fas fa-video ml-2"></i>
-                    </a>
-                </div>
             </div>
         </div>
     </div>
@@ -1386,12 +1258,6 @@
                         </li>
                     </ul>
 
-                    <div class="mt-8">
-                        <a href="LOGIN.html" class="inline-flex items-center px-5 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-blue-700 transition duration-150">
-                            View detailed conditions
-                            <i class="fas fa-arrow-right ml-2"></i>
-                        </a>
-                    </div>
                 </div>
             </div>
 
@@ -1533,12 +1399,6 @@
                 </div>
             </div>
 
-            <div class="mt-8 text-center">
-                <a href="INDEX.html" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-blue-700 transition duration-150">
-                    Learn more about us
-                    <i class="fas fa-arrow-right ml-2"></i>
-                </a>
-            </div>
         </div>
     </div>
 </section>
@@ -2542,23 +2402,6 @@
             </div>
         </div>
 
-        <!-- Additional Info -->
-        <div class="mt-12 p-6 bg-gray-800 bg-opacity-70 rounded-xl border border-gray-700 shadow-lg">
-            <div class="flex flex-col md:flex-row items-center justify-between">
-                <div class="md:w-3/5 mb-6 md:mb-0">
-                    <h3 class="text-xl font-bold text-white mb-3">Need a custom plan?</h3>
-                    <p class="text-gray-300">Our team can create tailored investment solutions for institutional clients and high-net-worth individuals.</p>
-                </div>
-                <div>
-                    <a href="contact" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg transition duration-300 transform hover:-translate-y-1">
-                        Contact Our Team
-                        <svg class="ml-2 -mr-1 w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
-                    </a>
-                </div>
-            </div>
-        </div>
     </div>
 </section>
 <!-- End Pricing Section -->
@@ -2577,21 +2420,6 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
             <!-- Chart Widget -->
-           <div class="bg-dark-300 rounded-xl overflow-hidden border border-gray-800 shadow-lg">
-    <div class="w-full h-[400px]">
-        <iframe
-            src="https://widget.coinlib.io/widget?type=chart&theme=dark&coin_id=859&pref_coin_id=1505"
-            scrolling="auto"
-            marginwidth="0"
-            marginheight="0"
-            frameborder="0"
-            class="w-full h-full border-0">
-        </iframe>
-    </div>
-    <div class="p-2 text-right text-xs text-green-500">
-        <a href="https://coinlib.io" target="_blank" class="hover:underline">Cryptocurrency Prices by Coinlib</a>
-    </div>
-</div>
 
             <!-- Expert Support Content -->
             <div class="space-y-8">
@@ -2615,12 +2443,6 @@
                         Our success is centred around a number of core values. They include providing competitive brokerage fees through tight spreads, ensuring lightning-fast execution, access to advanced trading platforms with a wide range of products, and exceptional customer service.
                     </p>
 
-                    <div class="mt-6">
-                        <a href="LOGIN.html" class="inline-flex items-center px-5 py-2 border border-gray-700 text-base font-medium rounded-md text-gray-300 hover:text-white hover:border-primary transition duration-150">
-                            Learn about our commissions
-                            <i class="fas fa-arrow-right ml-2"></i>
-                        </a>
-                    </div>
                 </div>
 
 
@@ -2706,30 +2528,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-            <!-- TradingView Widget Container -->
-            <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 shadow-xl transform transition duration-500 hover:shadow-blue-900/20" x-data="{}" x-init="setTimeout(() => {
-                new TradingView.widget({
-                    'container_id': 'forex_heat_map',
-                    'width': '100%',
-                    'height': 400,
-                    'currencies': ['EUR', 'USD', 'JPY', 'GBP', 'CHF', 'AUD', 'CAD', 'NZD', 'CNY'],
-                    'isTransparent': true,
-                    'colorTheme': 'dark',
-                    'locale': 'en'
-                });
-            }, 100)">
-                <div class="p-4 bg-gray-800 border-b border-gray-700">
-                    <h3 class="text-xl font-semibold text-white">Real-Time Market Analysis</h3>
-                </div>
-                <!-- TradingView Widget BEGIN -->
-                <div id="forex_heat_map" class="w-full h-96 bg-gray-800"></div>
-                <div class="py-2 px-4 text-right text-xs text-blue-400 bg-gray-800">
-                    <a href="https://www.tradingview.com/markets/currencies/forex-heat-map/" rel="noopener" target="_blank" class="hover:underline">Forex Heat Map by TradingView</a>
-                </div>
-                <!-- TradingView Widget END -->
-                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-forex-heat-map.js" async></script>
-            </div>
-
             <!-- Trust Features -->
             <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 shadow-xl transition duration-300 transform hover:-translate-y-1 hover:shadow-blue-900/20">
                 <div class="p-6">
@@ -2791,14 +2589,6 @@
                             </div>
                         </li>
                     </ul>
-                    <div class="mt-8 text-center">
-                        <a href="LOGIN.html" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-lg transition duration-300 transform hover:-translate-y-1">
-                            Learn More
-                            <svg class="ml-2 -mr-1 w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                            </svg>
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>
@@ -2973,14 +2763,6 @@
                         </div>
                         <p class="ml-3 text-gray-300">Trade on the go on our mobile apps</p>
                     </div>
-                </div>
-                <div class="mt-6">
-                    <a href="LOGIN.html" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 shadow-lg transition duration-300 transform hover:-translate-y-1">
-                        Learn About Our Commissions
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
-                    </a>
                 </div>
             </div>
         </div>
@@ -3471,6 +3253,7 @@
   </div>
 </section>
 
+<script type=text/javascript> var host = 'h51.p.ctrader.com';</script><script src=temp/custom/js/spreads-home.js type=module></script>
 
 </main>
 
@@ -3491,38 +3274,14 @@
                     <div>
                         <div class="flex items-center mb-6">
                             <a href="INDEX.html" class="flex items-center">
-                                <img class="h-12 sm:h-16 w-auto" src="images/LOGO.jpeg" alt="Pip Matrix">
+                                <img class="h-8 w-auto" src="images/LOGO.jpeg" alt="Pip Matrix">
                             </a>
                         </div>
                         <p class="text-sm text-gray-400 mb-6">
                             Pip Matrix offers CFD trading on stocks, forex, indices, commodities, and cryptocurrencies with competitive spreads and advanced trading tools.
                         </p>
-                        <div class="flex space-x-4">
-                            <a href="#" class="text-gray-400 hover:text-white">
-                                <span class="sr-only">Twitter</span>
-                                <i class="fab fa-twitter"></i>
-                            </a>
-                            <a href="#" class="text-gray-400 hover:text-white">
-                                <span class="sr-only">LinkedIn</span>
-                                <i class="fab fa-linkedin"></i>
-                            </a>
-                            <a href="mailto:support@pipmatrix.site" class="text-gray-400 hover:text-white">
-                                <span class="sr-only">Email</span>
-                                <i class="fas fa-envelope"></i>
-                            </a>
-                        </div>
                     </div>
 
-                    <!-- Quick Links -->
-                    <div>
-                        <h3 class="text-sm font-semibold text-white uppercase tracking-wider mb-4">Quick Links</h3>
-                        <ul class="space-y-3">
-                            <li><a href="INDEX.html" class="text-sm text-gray-400 hover:text-white transition">About Us</a></li>
-                            <li><a href="INDEX.html" class="text-sm text-gray-400 hover:text-white transition">Why Choose Us</a></li>
-                            <li><a href="INDEX.html" class="text-sm text-gray-400 hover:text-white transition">Education</a></li>
-                            <li><a href="SUPPORT.html" class="text-sm text-gray-400 hover:text-white transition">Contact</a></li>
-                        </ul>
-                    </div>
 
                     <!-- Trading -->
                     <div>
@@ -3542,7 +3301,6 @@
                             <li><a href="LOGIN.html" class="text-sm text-gray-400 hover:text-white transition">Log In</a></li>
                             <li><a href="SIGNUP.html" class="text-sm text-gray-400 hover:text-white transition">Create Account</a></li>
                             <li><a href="LOGIN.html" class="text-sm text-gray-400 hover:text-white transition">Demo Account</a></li>
-                            <li><a href="contact" class="text-sm text-gray-400 hover:text-white transition">Help Center</a></li>
                         </ul>
                     </div>
                 </div>
@@ -3550,36 +3308,6 @@
         </div>
     </div>
 
-    <!-- Platform Availability -->
-    <div class="border-t border-gray-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="py-6">
-                <div class="flex flex-col md:flex-row items-center justify-between">
-                    <div class="mb-4 md:mb-0">
-                        <h4 class="text-sm font-semibold text-white">Available On</h4>
-                    </div>
-                    <div class="flex items-center space-x-6">
-                        <a href="#" class="flex items-center text-gray-400 hover:text-white" aria-label="Web Platform">
-                            <i class="fas fa-desktop mr-2"></i>
-                            <span class="text-sm">Web</span>
-                        </a>
-                        <a href="#" class="flex items-center text-gray-400 hover:text-white" aria-label="Windows App">
-                            <i class="fab fa-windows mr-2"></i>
-                            <span class="text-sm">Windows</span>
-                        </a>
-                        <a href="#" class="flex items-center text-gray-400 hover:text-white" aria-label="Android App">
-                            <i class="fab fa-android mr-2"></i>
-                            <span class="text-sm">Android</span>
-                        </a>
-                        <a href="#" class="flex items-center text-gray-400 hover:text-white" aria-label="iOS App">
-                            <i class="fab fa-apple mr-2"></i>
-                            <span class="text-sm">iOS</span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Disclaimer & Legal -->
     <div class="bg-dark-500 border-t border-gray-800">
@@ -3590,9 +3318,8 @@
                         <span class="font-semibold text-gray-300">RISK WARNING:</span> The Financial Products offered by the company include Contracts for Difference ('CFDs') and other complex financial products. Trading CFDs carries a high level of risk since leverage can work both to your advantage and disadvantage. As a result, CFDs may not be suitable for all investors because it is possible to lose all of your invested capital. You should never invest money that you cannot afford to lose. Before trading in the complex financial products offered, please ensure you understand the risks involved.
                     </p>
                     <div class="flex flex-wrap gap-4 mb-4">
-                        <a href="terms" class="text-blue-400 hover:text-blue-300 transition">Terms & Conditions</a>
+                        <a href="terms.html" class="text-blue-400 hover:text-blue-300 transition">Terms & Conditions</a>
                         <a href="privacy" class="text-blue-400 hover:text-blue-300 transition">Privacy Policy</a>
-                        <a href="INDEX.html" class="text-blue-400 hover:text-blue-300 transition">Legal Documents</a>
                     </div>
                     <p>© <script>document.write(new Date().getFullYear())</script> Pip Matrix. All Rights Reserved.</p>
                 </div>
