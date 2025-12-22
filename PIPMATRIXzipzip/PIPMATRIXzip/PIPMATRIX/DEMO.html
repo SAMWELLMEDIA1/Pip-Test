@@ -148,15 +148,18 @@
   notificationOpen: false,
   quickActionsOpen: false,
   notifications: [],
+  notificationCount: 0,
   async loadNotifications() {
     try {
       const data = await api.request('/notifications');
       if (data.success && data.notifications) {
         this.notifications = data.notifications;
+        this.notificationCount = data.notifications.length;
       }
     } catch (error) {
       console.error('Failed to load notifications:', error);
       this.notifications = [];
+      this.notificationCount = 0;
     }
   }
 }"
@@ -278,20 +281,22 @@
                 </div>
               </template>
               <template x-for="notification in (notifications || []).slice(0, 5)" :key="notification.id">
-                <div class="px-4 py-3" :class="notification.read ? '' : 'bg-blue-50 dark:bg-blue-900/10'">
-                  <div class="flex items-start">
-                    <div class="flex-shrink-0 mt-0.5">
-                      <span class="flex h-8 w-8 rounded-full items-center justify-center" :class="notification.type === 'success' ? 'bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-500' : 'bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-500'">
-                        <i :data-lucide="notification.type === 'success' ? 'check-circle' : 'info'" class="w-4 h-4"></i>
-                      </span>
-                    </div>
-                    <div class="ml-3 w-0 flex-1">
-                      <p class="text-sm font-medium text-gray-900 dark:text-white font-semibold" x-text="notification.title"></p>
-                      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2" x-text="notification.message"></p>
-                      <p class="mt-1 text-xs text-gray-400 dark:text-gray-500" x-text="notification.time_ago || 'Just now'"></p>
+                <a href="DASHBOARD.html" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                  <div class="px-4 py-3" :class="notification.read ? '' : 'bg-blue-50 dark:bg-blue-900/10'">
+                    <div class="flex items-start">
+                      <div class="flex-shrink-0 mt-0.5">
+                        <span class="flex h-8 w-8 rounded-full items-center justify-center" :class="notification.type === 'success' ? 'bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-500' : 'bg-blue-100 text-blue-600 dark:bg-blue-900/20 dark:text-blue-500'">
+                          <i :data-lucide="notification.type === 'success' ? 'check-circle' : 'info'" class="w-4 h-4"></i>
+                        </span>
+                      </div>
+                      <div class="ml-3 w-0 flex-1">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white font-semibold" x-text="notification.title"></p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2" x-text="notification.message"></p>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500" x-text="notification.time_ago || 'Just now'"></p>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </a>
               </template>
             </div>
 
@@ -817,7 +822,7 @@
                 <a href="demo/trade" class="inline-flex items-center justify-center gap-2 px-4 py-2 sm:py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow transition-colors text-sm sm:text-base">
                     <i data-lucide="plus" class="w-4 h-4 sm:w-5 sm:h-5"></i> Start Demo Trade
                 </a>
-                <a href="demo/history" class="inline-flex items-center justify-center gap-2 px-4 py-2 sm:py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg shadow transition-colors text-sm sm:text-base">
+                <a href="DEMOHISTORY.html" class="inline-flex items-center justify-center gap-2 px-4 py-2 sm:py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg shadow transition-colors text-sm sm:text-base">
                     <i data-lucide="history" class="w-4 h-4 sm:w-5 sm:h-5"></i> View History
                 </a>
             </div>
@@ -986,7 +991,7 @@
                     <span>Start Demo Trade</span>
                 </a>
 
-                <a href="demo/history" class="flex items-center justify-center gap-3 px-4 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-medium transition-colors shadow-sm">
+                <a href="DEMOHISTORY.html" class="flex items-center justify-center gap-3 px-4 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-medium transition-colors shadow-sm">
                     <i data-lucide="history" class="w-5 h-5"></i>
                     <span>View History</span>
                 </a>

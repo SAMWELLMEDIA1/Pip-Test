@@ -1,0 +1,1670 @@
+
+<!DOCTYPE html>
+<html lang="en" x-data="{ darkMode: localStorage.getItem('theme') === 'light' ? false : true }"
+      :class="{ 'dark': darkMode }"
+      class="dark bg-gray-900">
+<head>
+    <meta charset="UTF-8">
+    <title>Demo Trading History</title>
+<meta http-equiv="content-type" content="text/html;charset=UTF-8" <head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://remedyalgotradescript.sbs/storage/app/public/photos/Px9MifdF6k4uRiyRSGBX6qi4kKWtbhpkYNQrAouw.png" rel="icon" type="image/x-icon" />
+    <!-- Inter Font -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Enable dark mode class strategy -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        'glass': 'rgba(255, 255, 255, 0.05)',
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                    },
+                    animation: {
+                        'gradient-x': 'gradient-x 15s ease infinite',
+                        'gradient-y': 'gradient-y 15s ease infinite',
+                        'gradient-xy': 'gradient-xy 15s ease infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        'gradient-y': {
+                            '0%, 100%': {
+                                'background-size': '400% 400%',
+                                'background-position': 'center top'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'center center'
+                            }
+                        },
+                        'gradient-x': {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            }
+                        },
+                        'gradient-xy': {
+                            '0%, 100%': {
+                                'background-size': '400% 400%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            }
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script>
+        // Set dark mode as default if no preference is stored
+        if (!localStorage.getItem('theme')) {
+            localStorage.setItem('theme', 'dark');
+            document.documentElement.classList.add('dark');
+        }
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.store('theme', {
+                init() {
+                    // Default to dark if no preference is set
+                    this.darkMode = localStorage.getItem('theme') === 'dark' || !localStorage.getItem('theme');
+                    this.updateTheme();
+                },
+                darkMode: true, // Set default to true
+                toggle() {
+                    this.darkMode = !this.darkMode;
+                    this.updateTheme();
+                },
+                updateTheme() {
+                    localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
+                    document.documentElement.classList.toggle('dark', this.darkMode);
+                }
+            });
+        });
+    </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Tailwind CDN -->
+
+
+<script src="static/js/api.js"></script>
+</head>
+<body x-data="{ ...userData(), darkMode: localStorage.theme === 'dark' || !localStorage.theme, sidebarOpen: false }"
+      x-init="init()"
+      :class="{ 'dark': darkMode }"
+      class="dark text-gray-100 bg-gray-900" x-cloak>
+      <style>
+       body {
+    overflow-x: hidden;
+  }
+
+  [x-cloak] {
+    display: none !important;
+  }
+        </style>
+<!-- Professional Trading Navbar -->
+<nav x-data="{
+  open: false,
+  darkMode: localStorage.theme === 'dark' || !localStorage.theme,
+  notificationOpen: false,
+  quickActionsOpen: false
+}"
+     class="bg-white/98 dark:bg-gray-900/98 backdrop-blur-xl border-b border-gray-200/80 dark:border-gray-700/80 sticky top-0 z-50 shadow-sm dark:shadow-gray-900/20" x-cloak>
+
+  <!-- Main Navigation Container -->
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="flex justify-between items-center h-20">
+
+      <!-- Left Section: Logo & Quick Market Info -->
+      <div class="flex items-center space-x-4">
+        <!-- Logo -->
+        <a href="DASHBOARD.html" class="flex items-center space-x-3 group">
+          <img src="images/LOGO.jpeg" class="h-8 w-auto" alt="Logo" />
+          <div class="hidden sm:block">
+            <span class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+             Pip Matrix
+            </span>
+            <div class="text-xs text-gray-500 dark:text-gray-400 font-medium">
+              Professional Trading
+            </div>
+          </div>
+        </a>
+
+        <!-- Live Market Ticker (Hidden on small screens) -->
+        <div class="hidden lg:flex items-center space-x-4 ml-8 pl-8 border-l border-gray-200 dark:border-gray-700"
+             x-data="cryptoPrices()" x-init="fetchPrices()">
+          <div class="flex items-center space-x-2">
+            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+            <span class="text-xs font-medium text-gray-600 dark:text-gray-300">LIVE</span>
+          </div>
+          <div class="text-sm">
+            <span class="text-gray-500 dark:text-gray-400">BTC:</span>
+            <span class="font-mono ml-1"
+                  :class="btcChange >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+                  x-text="'$' + (btcPrice ? btcPrice.toLocaleString() : '...')"></span>
+          </div>
+          <div class="text-sm">
+            <span class="text-gray-500 dark:text-gray-400">ETH:</span>
+            <span class="font-mono ml-1"
+                  :class="ethChange >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+                  x-text="'$' + (ethPrice ? ethPrice.toLocaleString() : '...')"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Section: Account Balance (Desktop) -->
+      <div class="hidden md:flex items-center space-x-6">
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 px-4 py-2 rounded-lg border border-blue-100 dark:border-blue-800">
+          <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Account Balance</div>
+          <div class="text-lg font-bold text-gray-900 dark:text-white" x-text="balance">$0.00</div>
+        </div>
+      </div>
+
+      <!-- Right Section: Actions & User -->
+      <div class="flex items-center space-x-2">
+
+        <!-- Quick Actions Dropdown (Desktop) -->
+        <div class="hidden md:block relative" x-data="{ quickActionsOpen: false }">
+          <button @click="quickActionsOpen = !quickActionsOpen"
+                  class="flex items-center space-x-2 px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+            <span>Quick Trade</span>
+            <i data-lucide="chevron-down" class="w-4 h-4" :class="quickActionsOpen ? 'rotate-180' : ''"></i>
+          </button>
+
+          <div x-show="quickActionsOpen" @click.away="quickActionsOpen = false"
+               x-transition:enter="transition ease-out duration-200"
+               x-transition:enter-start="opacity-0 scale-95"
+               x-transition:enter-end="opacity-100 scale-100"
+               class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-20" x-cloak>
+            <div class="p-2">
+              <a href="DEPOSIT.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+                <i data-lucide="plus-circle" class="w-4 h-4 mr-3 text-green-500"></i>
+                Deposit Funds
+              </a>
+              <a href="WITHDRAW.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+                <i data-lucide="minus-circle" class="w-4 h-4 mr-3 text-red-500"></i>
+                Withdraw
+              </a>
+              <a href="STOCK.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+                <i data-lucide="trending-up" class="w-4 h-4 mr-3 text-blue-500"></i>
+                Trade Markets
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="relative" x-data="{ notificationOpen: false }">
+          <button @click="notificationOpen = !notificationOpen"
+                  class="relative p-2 text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+                                        <span x-show="notificationCount > 0" class="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] text-xs font-medium text-white bg-red-500 rounded-full px-1 border-2 border-white dark:border-gray-900" x-text="notificationCount > 99 ? '99+' : notificationCount"></span>
+                      </button>
+
+          <div x-show="notificationOpen" @click.away="notificationOpen = false"
+               x-transition:enter="transition ease-out duration-200"
+               x-transition:enter-start="opacity-0 scale-95"
+               x-transition:enter-end="opacity-100 scale-100"
+               class="absolute right-0 sm:right-0 sm:left-auto left-1/2 sm:transform-none transform -translate-x-1/2 mt-2 w-80 max-w-[90vw] bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-20" x-cloak>
+            <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+              <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+                Notifications
+                                  <span x-show="notificationCount > 0" class="ml-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 bg-red-500 rounded-full" x-text="notificationCount"></span>
+                              </h3>
+              
+            </div>
+
+            <div class="max-h-[60vh] overflow-y-auto">
+              
+                              <a href="DASHBOARD.html" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                  <div class="px-4 py-3 bg-blue-50 dark:bg-blue-900/10">
+                    <div class="flex items-start">
+                      <div class="flex-shrink-0 mt-0.5">
+                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-500">
+                          <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        </span>
+                      </div>
+                      <div class="ml-3 w-0 flex-1">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white font-semibold">
+                          ROI Earnings Received
+                        </p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
+                          You have received a return of $1.5 from your investment in Stock Starter Plan.
+                        </p>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                          53 seconds ago
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+                              <a href="DASHBOARD.html" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                  <div class="px-4 py-3 bg-blue-50 dark:bg-blue-900/10">
+                    <div class="flex items-start">
+                      <div class="flex-shrink-0 mt-0.5">
+                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-500">
+                          <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        </span>
+                      </div>
+                      <div class="ml-3 w-0 flex-1">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white font-semibold">
+                          ROI Earnings Received
+                        </p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
+                          You have received a return of $2 from your investment in Real Estate Growth Plan.
+                        </p>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                          1 minute ago
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+                              <a href="DASHBOARD.html" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                  <div class="px-4 py-3 bg-blue-50 dark:bg-blue-900/10">
+                    <div class="flex items-start">
+                      <div class="flex-shrink-0 mt-0.5">
+                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-500">
+                          <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        </span>
+                      </div>
+                      <div class="ml-3 w-0 flex-1">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white font-semibold">
+                          ROI Earnings Received
+                        </p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
+                          You have received a return of $1.2 from your investment in Real Estate Starter Plan.
+                        </p>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                          1 minute ago
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+                              <a href="DASHBOARD.html" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                  <div class="px-4 py-3 bg-blue-50 dark:bg-blue-900/10">
+                    <div class="flex items-start">
+                      <div class="flex-shrink-0 mt-0.5">
+                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-500">
+                          <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        </span>
+                      </div>
+                      <div class="ml-3 w-0 flex-1">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white font-semibold">
+                          ROI Earnings Received
+                        </p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
+                          You have received a return of $3.5 from your investment in Real Estate Premium Plan.
+                        </p>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                          1 minute ago
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+                              <a href="DASHBOARD.html" class="block border-b border-gray-100 dark:border-gray-700 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                  <div class="px-4 py-3 bg-blue-50 dark:bg-blue-900/10">
+                    <div class="flex items-start">
+                      <div class="flex-shrink-0 mt-0.5">
+                        <span class="flex h-8 w-8 rounded-full items-center justify-center bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-500">
+                          <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        </span>
+                      </div>
+                      <div class="ml-3 w-0 flex-1">
+                        <p class="text-sm font-medium text-gray-900 dark:text-white font-semibold">
+                          ROI Earnings Received
+                        </p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
+                          You have received a return of $1.2 from your investment in Real Estate Starter Plan.
+                        </p>
+                        <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                          1 minute ago
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+                          </div>
+
+                          <div class="px-4 py-3 border-t border-gray-200 dark:border-gray-700 text-center">
+                <a href="DASHBOARD.html" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">View all notifications</a>
+              </div>
+                      </div>
+        </div>
+
+        <!-- Dark Mode Toggle -->
+        <button
+          x-data="{ darkMode: localStorage.getItem('theme') === 'dark' }"
+          @click="darkMode = !darkMode; localStorage.setItem('theme', darkMode ? 'dark' : 'light'); document.documentElement.classList.toggle('dark', darkMode)"
+          class="p-2 text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200"
+          :aria-pressed="darkMode">
+          <i data-lucide="sun" x-show="!darkMode" class="w-5 h-5"></i>
+          <i data-lucide="moon" x-show="darkMode" class="w-5 h-5"></i>
+        </button>
+
+        <!-- Language Translator (Desktop) -->
+
+
+        <!-- User Profile Dropdown -->
+        <div class="relative" x-data="{ dropdownOpen: false }">
+          <button @click="dropdownOpen = !dropdownOpen"
+                  class="flex items-center space-x-3 px-2 py-2 text-sm rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-200 focus:outline-none">
+            <div class="flex items-center space-x-2">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center text-white text-sm font-medium" x-text="avatarInitials">U</div>
+              <div class="hidden sm:block text-left">
+                <div class="text-sm font-medium text-gray-900 dark:text-white truncate max-w-[120px]" x-text="fullName">User</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">
+                  Trading Account
+                </div>
+              </div>
+            </div>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400" :class="dropdownOpen ? 'rotate-180' : ''"></i>
+          </button>
+
+          <div x-show="dropdownOpen" @click.away="dropdownOpen = false"
+               x-transition:enter="transition ease-out duration-200"
+               x-transition:enter-start="opacity-0 scale-95"
+               x-transition:enter-end="opacity-100 scale-100"
+               class="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-20" x-cloak>
+
+            <!-- User Info Header -->
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+              <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center text-white text-lg font-medium" x-text="avatarInitials">U</div>
+                <div>
+                  <div class="text-sm font-medium text-gray-900 dark:text-white" x-text="fullName">User</div>
+                  <div class="text-xs text-gray-500 dark:text-gray-400" x-text="balance">$0.00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Menu Items -->
+            <div class="p-2">
+              <a href="PROFILE.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+                <i data-lucide="user" class="w-4 h-4 mr-3"></i>
+                Profile Settings
+              </a>
+              <a href="ACCOUNTHISTORY.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+                <i data-lucide="receipt" class="w-4 h-4 mr-3"></i>
+                Account History
+              </a>
+              <a href="SUPPORT.html" class="flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-md">
+                <i data-lucide="help-circle" class="w-4 h-4 mr-3"></i>
+                Support Center
+              </a>
+              <div class="border-t border-gray-200 dark:border-gray-600 my-2"></div>
+              <form method="POST" action="logout">
+                <input type="hidden" name="_token" value="NGvdzBA28ebfgDOTp2UAwymDBT2P4HQin3eXTGcr">                <button type="submit" class="w-full flex items-center px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-md">
+                  <i data-lucide="log-out" class="w-4 h-4 mr-3"></i>
+                  Sign Out
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button @click="sidebarOpen = !sidebarOpen"
+                class="md:hidden p-2 text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg transition-all duration-200">
+          <i data-lucide="menu" x-show="!sidebarOpen" class="w-5 h-5"></i>
+          <i data-lucide="x" x-show="sidebarOpen" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Market Ticker -->
+  <div class="lg:hidden bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 px-4 py-2"
+       x-data="cryptoPrices()" x-init="fetchPrices()">
+    <div class="flex items-center justify-between text-xs">
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-1">
+          <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+          <span class="text-gray-600 dark:text-gray-400">LIVE</span>
+        </div>
+        <div>
+          <span class="text-gray-500 dark:text-gray-400">BTC:</span>
+          <span class="font-mono ml-1"
+                :class="btcChange >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+                x-text="'$' + (btcPrice ? btcPrice.toLocaleString() : '...')"></span>
+        </div>
+        <div>
+          <span class="text-gray-500 dark:text-gray-400">ETH:</span>
+          <span class="font-mono ml-1"
+                :class="ethChange >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+                x-text="'$' + (ethPrice ? ethPrice.toLocaleString() : '...')"></span>
+        </div>
+      </div>
+      <div class="md:hidden">
+        <div class="text-gray-500 dark:text-gray-400">Balance:</div>
+        <div class="font-semibold text-gray-900 dark:text-white" x-text="balance">$0.00</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+
+<!-- Sidebar Toggle Wrapper -->
+<div class="flex min-h-screen bg-gray-900" x-cloak>
+
+  <!-- Sidebar -->
+<aside x-cloak
+  :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+  class="fixed z-50 md:z-40 top-0 left-0 w-72 h-full bg-white dark:bg-gray-900 shadow-xl transform transition-transform duration-300 ease-in-out md:translate-x-0 overflow-y-auto">
+
+    <!-- User Profile Section -->
+    <div class="relative p-4 border-b border-gray-200 dark:border-gray-700">
+        <div class="flex items-center gap-4">
+            <div class="relative">
+
+<div class="w-16 h-16 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 text-lg font-medium mx-auto mb-3" x-text="avatarInitials">U</div>
+                <div class="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-900"></div>
+            </div>
+            <div class="flex-1 min-w-0">
+                <h2 class="text-sm font-semibold text-gray-900 dark:text-white truncate" x-text="fullName">User</h2>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    Account Balance: <span x-text="balance">$0.00</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Market Prices -->
+    <div class="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20" x-cloak>
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase">Live Market</h3>
+            <span class="flex items-center text-xs text-green-600 dark:text-green-400">
+                <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse mr-2"></div>
+                <span class="font-medium">LIVE</span>
+            </span>
+        </div>
+        <div class="space-y-2">
+            <coingecko-coin-price-marquee-widget
+                coin-ids="bitcoin,ethereum,eos,ripple,litecoin"
+                currency="usd"
+                background-color="transparent"
+                locale="en"
+                font-color="#333">
+            </coingecko-coin-price-marquee-widget>
+        </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="p-4 space-y-6 text-sm pb-20" x-cloak>
+        <!-- Overview Section -->
+        <div class="space-y-2">
+            <div class="flex items-center gap-2 px-2 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <span>Overview</span>
+            </div>
+            <ul class="space-y-1">
+                <li>
+                    <a href="DASHBOARD.html"
+                       class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="ACCOUNTHISTORY.html"
+                       class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 bg-blue-50 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 font-medium">
+                        <i data-lucide="receipt" class="w-5 h-5 mr-3"></i>
+                        Account Statement
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+       <div class="space-y-2">
+            <div class="flex items-center gap-2 px-2 mt-6 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                <i data-lucide="briefcase" class="w-4 h-4"></i>
+                <span>Portfolio & Investments</span>
+            </div>
+
+            <!-- Investment Plans Dropdown -->
+            <div x-data="{ investmentOpen: false }" class="space-y-1">
+                <!-- Main Investment Plans Button -->
+                <button @click="investmentOpen = !investmentOpen"
+                        class="flex items-center w-full px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-all duration-200 group ">
+                    <i data-lucide="target" class="w-5 h-5 mr-3 transition-colors"></i>
+                    <span class="flex-1 text-left font-medium">Investment Plans</span>
+                    <div class="flex items-center space-x-2">
+                                                <i data-lucide="chevron-down"
+                           :class="investmentOpen ? 'rotate-180' : 'rotate-0'"
+                           class="w-4 h-4 transition-transform duration-200 text-gray-400"></i>
+                    </div>
+                </button>
+
+                <!-- Dropdown Content -->
+                <div x-show="investmentOpen"
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0 -translate-y-2"
+                     x-transition:enter-end="opacity-100 translate-y-0"
+                     x-transition:leave="transition ease-in duration-150"
+                     x-transition:leave-start="opacity-100 translate-y-0"
+                     x-transition:leave-end="opacity-0 -translate-y-2"
+                     class="ml-4 space-y-1 border-l-2 border-gray-200 dark:border-gray-700 pl-4" x-cloak>
+
+                    <!-- All Investment Plans -->
+                    <a href="PREMIUM.html"
+                       class="flex items-center px-3 py-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 group ">
+                        <i data-lucide="list" class="w-4 h-4 mr-3"></i>
+                        <span class="text-sm">All Plans</span>
+                                            </a>
+
+                    <!-- Stock Market -->
+                    <a href="SHARES-INDEX.html"
+                       class="flex items-center px-3 py-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 group ">
+                        <i data-lucide="trending-up" class="w-4 h-4 mr-3 text-blue-500"></i>
+                        <span class="text-sm">Stock Market</span>
+                                            </a>
+
+                    <!-- Cryptocurrency -->
+                    <a href="CRYPTO-INDEX.html"
+                       class="flex items-center px-3 py-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-900/50 transition-colors duration-150 group ">
+                        <i data-lucide="coins" class="w-4 h-4 mr-3 text-orange-500"></i>
+                        <span class="text-sm">Cryptocurrency</span>
+                                            </a>
+
+                    <!-- Real Estate -->
+                    <a href="REALESTATE.html"
+                       class="flex items-center px-3 py-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/50 transition-colors duration-150 group ">
+                        <i data-lucide="home" class="w-4 h-4 mr-3 text-green-500"></i>
+                        <span class="text-sm">Real Estate</span>
+                                            </a>
+                </div>
+            </div>
+
+            <!-- Portfolio Management (Separate from dropdown) -->
+            <ul class="space-y-1">
+                <li>
+                    <a href="PORTFOLIO.html"
+                       class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="pie-chart" class="w-5 h-5 mr-3"></i>
+                        My Portfolio
+                                            </a>
+                </li>
+                <li>
+                    <a href="PERFORMANCE.html"
+                       class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="activity" class="w-5 h-5 mr-3"></i>
+                        Performance History
+                                            </a>
+                </li>
+            </ul>
+        </div>
+
+
+        <!-- Trading & Markets Section -->
+        <div class="space-y-2">
+            <div class="flex items-center gap-2 px-2 mt-6 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                <span>Trading & Markets</span>
+            </div>
+            <ul class="space-y-1">
+                <li>
+                    <a href="DEMO.html"
+                       class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/50 transition-colors duration-150 ">
+                        <i data-lucide="graduation-cap" class="w-5 h-5 mr-3"></i>
+                        Demo Trading
+                        <span class="ml-auto flex items-center px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-green-500 to-green-600 rounded-full">
+                            <i data-lucide="play" class="w-3 h-3 mr-1"></i>
+                            Practice
+                        </span>
+                        <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
+                            Practice with $100,000 virtual money
+                        </div>
+                    </a>
+                </li>
+                <li>
+                    <a href="STOCK.html"
+                       class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="candlestick-chart" class="w-5 h-5 mr-3"></i>
+                        Live Markets
+                        <span class="ml-auto flex items-center px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-red-500 to-red-600 rounded-full">
+                            <div class="w-1.5 h-1.5 bg-white rounded-full animate-pulse mr-1.5"></div>
+                            Live
+                        </span>
+                        <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
+                            Real-time market trading
+                        </div>
+                    </a>
+                </li>
+                <li>
+                    <a href="COPY.html"
+                       class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="users-2" class="w-5 h-5 mr-3"></i>
+                        Copy Trading
+                        <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-purple-500 to-purple-600 rounded-full">Pro</span>
+                        <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
+                            Follow expert traders
+                        </div>
+                    </a>
+                </li>
+                <li>
+                    <a href="BOT.html"
+                       class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="bot" class="w-5 h-5 mr-3"></i>
+                        AI Trading Bots
+                        <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-blue-500 to-blue-600 rounded-full">AI</span>
+                        <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
+                            Automated trading algorithms
+                        </div>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Trading Signals Section -->
+        <div class="space-y-2">
+            <div class="flex items-center gap-2 px-2 mt-6 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                <i data-lucide="radio" class="w-4 h-4"></i>
+                <span>Market Intelligence</span>
+            </div>
+
+            <ul class="space-y-1">
+                <!---->
+                <li>
+                    <a href="DASHBOARD.html"
+                       class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="zap" class="w-5 h-5 mr-3"></i>
+                        Premium Signals
+                        <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-yellow-500 to-orange-600 rounded-full">Premium</span>
+                        <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
+                            Expert trading insights
+                        </div>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Wallet & Funds Section -->
+        <div class="space-y-2">
+            <div class="flex items-center gap-2 px-2 mt-6 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+                <span>Wallet & Funds</span>
+            </div>
+            <ul class="space-y-1">
+                <li>
+                    <a href="DEPOSIT.html"
+                       class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="plus-circle" class="w-5 h-5 mr-3"></i>
+                        Deposit Funds
+                    </a>
+                </li>
+                <li>
+                    <a href="WITHDRAW.html"
+                       class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="minus-circle" class="w-5 h-5 mr-3"></i>
+                        Withdraw Funds
+                    </a>
+                </li>
+                <li>
+                    <a href="TRANSFER.html"
+                       class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="arrow-left-right" class="w-5 h-5 mr-3"></i>
+                        Internal Transfer
+                    </a>
+                </li>
+                
+            </ul>
+        </div>
+
+        <!-- Credit & Financing Section -->
+        <div class="space-y-2">
+            <div class="flex items-center gap-2 px-2 mt-6 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                <i data-lucide="credit-card" class="w-4 h-4"></i>
+                <span>Credit & Financing</span>
+            </div>
+            <ul class="space-y-1">
+                <li>
+                    <a href="LOAN.html"
+                       class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="file-plus" class="w-5 h-5 mr-3"></i>
+                        Apply for Credit
+                        <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-green-500 to-green-600 rounded-full">Fast</span>
+                        <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
+                            Apply for loans and credit facilities
+                        </div>
+                    </a>
+                </li>
+                <li>
+                    <a href="LOANHISTORY.html"
+                       class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="file-text" class="w-5 h-5 mr-3"></i>
+                        Credit History
+                        <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
+                            View your loan applications and status
+                        </div>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <!-- Account Management Section -->
+        <div class="space-y-2">
+            <div class="flex items-center gap-2 px-2 mt-6 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                <i data-lucide="user-circle" class="w-4 h-4"></i>
+                <span>Account Management</span>
+            </div>
+            <ul class="space-y-1">
+                <li>
+                    <a href="PROFILE.html"
+                       class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="user" class="w-5 h-5 mr-3"></i>
+                        Profile Settings
+                    </a>
+                </li>
+                                <li x-data="{ kycOpen: false }" x-cloak>
+                                            <!-- Verified Status -->
+                        <div class="flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800">
+                            <i data-lucide="shield-check" class="w-5 h-5 mr-3 text-green-600 dark:text-green-400"></i>
+                            <span class="font-medium text-green-700 dark:text-green-300">Account Verified</span>
+                        </div>
+                                    </li>
+                            </ul>
+        </div>
+
+        <!-- Growth & Referrals Section -->
+        <div class="space-y-2">
+            <div class="flex items-center gap-2 px-2 mt-6 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+                <span>Growth & Rewards</span>
+            </div>
+            <ul class="space-y-1">
+                <li>
+                    <a href="REFER.html"
+                       class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="users" class="w-5 h-5 mr-3"></i>
+                        Referral Program
+                        <span class="ml-auto px-2 py-0.5 text-xs font-medium text-white bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full">5%</span>
+                        <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
+                            Earn 5% commission on referrals
+                        </div>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Support & Help Section -->
+        <div class="space-y-2">
+            <div class="flex items-center gap-2 px-2 mt-6 text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase">
+                <i data-lucide="help-circle" class="w-4 h-4"></i>
+                <span>Support & Help</span>
+            </div>
+            <ul class="space-y-1">
+                <li>
+                    <a href="SUPPORT.html"
+                       class="group relative flex items-center px-3 py-2 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/50 transition-colors duration-150 ">
+                        <i data-lucide="headphones" class="w-5 h-5 mr-3"></i>
+                        Support Center
+                        <div class="hidden group-hover:block absolute left-full ml-2 px-2 py-1 bg-gray-900 text-xs text-white rounded whitespace-nowrap">
+                            Get help from our support team
+                        </div>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+            <!-- Account Actions -->
+            <div class="mt-6 p-4 border-t border-gray-200 dark:border-gray-700">
+                <!-- Language Translator (Mobile/Sidebar) -->
+
+                <form method="POST" action="logout">
+                    <input type="hidden" name="_token" value="NGvdzBA28ebfgDOTp2UAwymDBT2P4HQin3eXTGcr">                    <button type="submit"
+                            class="flex items-center w-full px-3 py-2 text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/50 transition-colors duration-150">
+                        <i data-lucide="log-out" class="w-5 h-5 mr-3"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </nav>
+    </aside>
+
+  <!-- Sidebar overlay for mobile -->
+  <div
+    x-show="sidebarOpen"
+    @click="sidebarOpen = false"
+    class="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden" x-cloak>
+  </div>
+
+  <!-- Main content placeholder -->
+  <div class="flex-1 ml-0 md:ml-64 p-4 pb-20 md:pb-4">
+    <!-- Your main dashboard content goes here -->
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 p-3 sm:p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header Section -->
+        <div class="mb-6 sm:mb-10">
+            <div class="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 mb-6">
+                <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-green-500/10 to-emerald-500/10 flex items-center justify-center backdrop-blur-sm">
+                    <i data-lucide="graduation-cap" class="w-6 h-6 sm:w-8 sm:h-8 text-green-600 dark:text-green-400"></i>
+                </div>
+                <div class="text-center sm:text-left">
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-light text-slate-800 dark:text-white mb-1 sm:mb-2">
+                        Demo Trading History
+                    </h1>
+                    <p class="text-slate-500 dark:text-slate-400 font-light text-base sm:text-lg">
+                        View your demo trading account history with virtual funds
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modern Glass Card -->
+        <div class="bg-gray-900 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-gray-700 shadow-xl floating-animation">
+            <!-- Navigation Tabs -->
+            <div x-data="{ activeTab: 'all', trades: [], loading: true }" 
+                 @load-trades.window="
+                   loading = true;
+                   fetch('/api/demo/history')
+                     .then(r => r.json())
+                     .then(data => {
+                       trades = data.trades || [];
+                       loading = false;
+                     })
+                     .catch(e => {
+                       console.error('Error loading trades:', e);
+                       trades = [];
+                       loading = false;
+                     })
+                 "
+                 x-init="$dispatch('load-trades')"
+                 class="w-full">
+                <!-- Mobile-First Tab Navigation -->
+                <div class="flex flex-col sm:flex-row gap-2 p-2 mb-6 sm:mb-8 bg-gray-800 rounded-xl sm:rounded-2xl backdrop-blur-sm">
+                    <button @click="activeTab = 'all'"
+                            :class="activeTab === 'all' ? 'bg-gray-700 text-white shadow-lg' : 'text-slate-300 hover:text-white hover:bg-gray-700/50'"
+                            class="w-full sm:w-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 rounded-lg sm:rounded-xl font-medium transition-all duration-300 flex items-center justify-center sm:justify-start space-x-2 sm:space-x-3 transform hover:scale-105">
+                        <i data-lucide="list" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        <span class="text-sm sm:text-base">All Trades</span>
+                    </button>
+                    <button @click="activeTab = 'open'"
+                            :class="activeTab === 'open' ? 'bg-gray-700 text-white shadow-lg' : 'text-slate-300 hover:text-white hover:bg-gray-700/50'"
+                            class="w-full sm:w-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 rounded-lg sm:rounded-xl font-medium transition-all duration-300 flex items-center justify-center sm:justify-start space-x-2 sm:space-x-3 transform hover:scale-105">
+                        <i data-lucide="trending-up" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        <span class="text-sm sm:text-base">Open Trades</span>
+                    </button>
+                    <button @click="activeTab = 'closed'"
+                            :class="activeTab === 'closed' ? 'bg-gray-700 text-white shadow-lg' : 'text-slate-300 hover:text-white hover:bg-gray-700/50'"
+                            class="w-full sm:w-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4 rounded-lg sm:rounded-xl font-medium transition-all duration-300 flex items-center justify-center sm:justify-start space-x-2 sm:space-x-3 transform hover:scale-105">
+                        <i data-lucide="check-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        <span class="text-sm sm:text-base">Closed Trades</span>
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="p-2 sm:p-4 lg:p-6">
+                    <!-- All Trades Tab -->
+                    <div x-show="activeTab === 'all'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-y-4" x-transition:enter-end="opacity-100 transform translate-y-0">
+                        <div class="mb-4 sm:mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-6">
+                            <div class="text-center lg:text-left">
+                                <h3 class="text-xl sm:text-2xl font-light text-white mb-1 sm:mb-2">Deposit History</h3>
+                                <p class="text-slate-400 font-light text-sm sm:text-base">Track your deposit transactions</p>
+                            </div>
+                            <div class="relative">
+                                <input type="text" placeholder="Search deposits..." class="w-full lg:w-80 pl-10 sm:pl-12 pr-4 sm:pr-6 py-2 sm:py-3 bg-gray-800 border border-gray-600 rounded-xl sm:rounded-2xl text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-sm sm:text-base">
+                                <i data-lucide="search" class="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-slate-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div class="block lg:hidden space-y-4">
+                            <template x-if="deposits.length === 0">
+                                <div class="text-center py-12">
+                                    <i data-lucide="inbox" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
+                                    <p class="text-gray-400">No deposits found</p>
+                                </div>
+                            </template>
+                            <template x-for="deposit in deposits" :key="deposit.id">
+                                <div class="bg-gray-800 rounded-xl p-4 border border-gray-700 hover:border-gray-600 transition-colors duration-300">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-green-500/20 flex items-center justify-center">
+                                                <i data-lucide="arrow-down" class="w-5 h-5 text-emerald-500"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-white font-medium" x-text="'$' + parseFloat(deposit.amount).toLocaleString('en-US', {minimumFractionDigits: 2})"></div>
+                                                <div class="text-slate-400 text-sm">Deposit</div>
+                                            </div>
+                                        </div>
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+                                              :class="deposit.status === 'completed' ? 'bg-emerald-900/30 text-emerald-400' : deposit.status === 'pending' ? 'bg-amber-900/30 text-amber-400' : 'bg-red-900/30 text-red-400'">
+                                            <div class="w-1.5 h-1.5 rounded-full mr-1.5"
+                                                 :class="deposit.status === 'completed' ? 'bg-emerald-500' : deposit.status === 'pending' ? 'bg-amber-500' : 'bg-red-500'"></div>
+                                            <span x-text="deposit.status.charAt(0).toUpperCase() + deposit.status.slice(1)"></span>
+                                        </span>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-slate-400">Payment Mode</span>
+                                        <span class="text-blue-400 bg-blue-900/30 px-2 py-1 rounded-lg" x-text="deposit.payment_method"></span>
+                                    </div>
+                                    <div class="mt-2 text-xs text-slate-500" x-text="new Date(deposit.created_at).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})"></div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Desktop Table View -->
+                        <div class="hidden lg:block overflow-x-auto">
+                            <template x-if="deposits.length === 0">
+                                <div class="text-center py-12">
+                                    <i data-lucide="inbox" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
+                                    <p class="text-gray-400">No deposits found</p>
+                                </div>
+                            </template>
+                            <template x-if="deposits.length > 0">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="border-b border-gray-700">
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Amount</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Payment Mode</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-700">
+                                        <template x-for="deposit in deposits" :key="deposit.id">
+                                            <tr class="hover:bg-gray-800/50 transition-colors duration-300">
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center space-x-3">
+                                                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-green-500/20 flex items-center justify-center">
+                                                            <i data-lucide="arrow-down" class="w-5 h-5 text-emerald-500"></i>
+                                                        </div>
+                                                        <div>
+                                                            <div class="text-white font-medium" x-text="'$' + parseFloat(deposit.amount).toLocaleString('en-US', {minimumFractionDigits: 2})"></div>
+                                                            <div class="text-slate-400 text-sm">Deposit</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-900/30 text-blue-400" x-text="deposit.payment_method"></span>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
+                                                          :class="deposit.status === 'completed' ? 'bg-emerald-900/30 text-emerald-400' : deposit.status === 'pending' ? 'bg-amber-900/30 text-amber-400' : 'bg-red-900/30 text-red-400'">
+                                                        <div class="w-2 h-2 rounded-full mr-2"
+                                                             :class="deposit.status === 'completed' ? 'bg-emerald-500' : deposit.status === 'pending' ? 'bg-amber-500' : 'bg-red-500'"></div>
+                                                        <span x-text="deposit.status.charAt(0).toUpperCase() + deposit.status.slice(1)"></span>
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 text-slate-300 font-light" x-text="new Date(deposit.created_at).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </template>
+                        </div>
+
+                        <!-- Deposits Info -->
+                        <div class="mt-6 text-center" x-show="deposits.length > 0">
+                            <p class="text-sm text-gray-400" x-text="deposits.length + ' deposit(s) found'"></p>
+                        </div>
+                    </div>
+
+                    <!-- Open Trades Tab -->
+                    <div x-show="activeTab === 'open'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-y-4" x-transition:enter-end="opacity-100 transform translate-y-0">
+                        <div class="mb-4 sm:mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-6">
+                            <div class="text-center lg:text-left">
+                                <h3 class="text-xl sm:text-2xl font-light text-white mb-1 sm:mb-2">Open Trades</h3>
+                                <p class="text-slate-400 font-light text-sm sm:text-base">Your active demo trading positions</p>
+                            </div>
+                            <div class="relative">
+                                <input type="text" placeholder="Search withdrawals..." class="w-full lg:w-80 pl-10 sm:pl-12 pr-4 sm:pr-6 py-2 sm:py-3 bg-gray-800 border border-gray-600 rounded-xl sm:rounded-2xl text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-sm sm:text-base">
+                                <i data-lucide="search" class="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-slate-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div class="block lg:hidden space-y-4">
+                            <template x-if="trades.filter(t => t.status === 'open').length === 0">
+                                <div class="text-center py-12">
+                                    <i data-lucide="inbox" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
+                                    <p class="text-gray-400">No open trades</p>
+                                </div>
+                            </template>
+                            <template x-for="trade in trades.filter(t => t.status === 'open')" :key="trade.id">
+                                <div class="bg-gray-800 rounded-xl p-4 border border-gray-700 hover:border-gray-600 transition-colors duration-300">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center">
+                                                <i data-lucide="arrow-up" class="w-5 h-5 text-red-500"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-white font-medium" x-text="'$' + parseFloat(withdrawal.amount).toLocaleString('en-US', {minimumFractionDigits: 2})"></div>
+                                                <div class="text-slate-400 text-sm">Withdrawal</div>
+                                            </div>
+                                        </div>
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+                                              :class="withdrawal.status === 'completed' ? 'bg-emerald-900/30 text-emerald-400' : withdrawal.status === 'pending' ? 'bg-amber-900/30 text-amber-400' : 'bg-red-900/30 text-red-400'">
+                                            <div class="w-1.5 h-1.5 rounded-full mr-1.5"
+                                                 :class="withdrawal.status === 'completed' ? 'bg-emerald-500' : withdrawal.status === 'pending' ? 'bg-amber-500' : 'bg-red-500'"></div>
+                                            <span x-text="withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1)"></span>
+                                        </span>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="flex justify-between items-center text-sm">
+                                            <span class="text-slate-400">Total Deducted</span>
+                                            <span class="text-white" x-text="'$' + parseFloat(withdrawal.amount).toLocaleString('en-US', {minimumFractionDigits: 2})"></span>
+                                        </div>
+                                        <div class="flex justify-between items-center text-sm">
+                                            <span class="text-slate-400">Payment Mode</span>
+                                            <span class="text-blue-400 bg-blue-900/30 px-2 py-1 rounded-lg" x-text="withdrawal.payment_method"></span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 text-xs text-slate-500" x-text="new Date(withdrawal.created_at).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})"></div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Desktop Table View -->
+                        <div class="hidden lg:block overflow-x-auto">
+                            <template x-if="withdrawals.length === 0">
+                                <div class="text-center py-12">
+                                    <i data-lucide="inbox" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
+                                    <p class="text-gray-400">No withdrawals found</p>
+                                </div>
+                            </template>
+                            <template x-if="withdrawals.length > 0">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="border-b border-gray-700">
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Amount</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Total Deducted</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Payment Mode</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-700">
+                                        <template x-for="withdrawal in withdrawals" :key="withdrawal.id">
+                                            <tr class="hover:bg-gray-800/50 transition-colors duration-300">
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center space-x-3">
+                                                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500/20 to-pink-500/20 flex items-center justify-center">
+                                                            <i data-lucide="arrow-up" class="w-5 h-5 text-red-500"></i>
+                                                        </div>
+                                                        <div>
+                                                            <div class="text-white font-medium" x-text="'$' + parseFloat(withdrawal.amount).toLocaleString('en-US', {minimumFractionDigits: 2})"></div>
+                                                            <div class="text-slate-400 text-sm">Withdrawal</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <div class="text-white font-medium" x-text="'$' + parseFloat(withdrawal.amount).toLocaleString('en-US', {minimumFractionDigits: 2})"></div>
+                                                    <div class="text-slate-400 text-sm">Including fees</div>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-900/30 text-blue-400" x-text="withdrawal.payment_method"></span>
+                                                </td>
+                                                <td class="px-6 py-4">
+                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
+                                                          :class="withdrawal.status === 'completed' ? 'bg-emerald-900/30 text-emerald-400' : withdrawal.status === 'pending' ? 'bg-amber-900/30 text-amber-400' : 'bg-red-900/30 text-red-400'">
+                                                        <div class="w-2 h-2 rounded-full mr-2"
+                                                             :class="withdrawal.status === 'completed' ? 'bg-emerald-500' : withdrawal.status === 'pending' ? 'bg-amber-500' : 'bg-red-500'"></div>
+                                                        <span x-text="withdrawal.status.charAt(0).toUpperCase() + withdrawal.status.slice(1)"></span>
+                                                    </span>
+                                                </td>
+                                                <td class="px-6 py-4 text-slate-300 font-light" x-text="new Date(withdrawal.created_at).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </template>
+                        </div>
+
+                        <!-- Withdrawals Info -->
+                        <div class="mt-6 text-center" x-show="withdrawals.length > 0">
+                            <p class="text-sm text-gray-400" x-text="withdrawals.length + ' withdrawal(s) found'"></p>
+                        </div>
+                    </div>
+
+                    <!-- Closed Trades Tab -->
+                    <div x-show="activeTab === 'closed'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-y-4" x-transition:enter-end="opacity-100 transform translate-y-0">
+                        <div class="mb-4 sm:mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-6">
+                            <div class="text-center lg:text-left">
+                                <h3 class="text-xl sm:text-2xl font-light text-white mb-1 sm:mb-2">Closed Trades</h3>
+                                <p class="text-slate-400 font-light text-sm sm:text-base">Your completed demo trading history</p>
+                            </div>
+                            <div class="relative">
+                                <input type="text" placeholder="Search transactions..." class="w-full lg:w-80 pl-10 sm:pl-12 pr-4 sm:pr-6 py-2 sm:py-3 bg-gray-800 border border-gray-600 rounded-xl sm:rounded-2xl text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 text-sm sm:text-base">
+                                <i data-lucide="search" class="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-slate-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div class="block lg:hidden space-y-4">
+                            <template x-if="trades.filter(t => t.status === 'closed').length === 0">
+                                <div class="text-center py-12">
+                                    <i data-lucide="inbox" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
+                                    <p class="text-gray-400">No closed trades</p>
+                                </div>
+                            </template>
+                            <template x-for="trade in trades.filter(t => t.status === 'closed')" :key="trade.id">
+                                <div class="bg-gray-800 rounded-xl p-4 border border-gray-700 hover:border-gray-600 transition-colors duration-300">
+                                    <div class="flex items-start justify-between mb-3">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center">
+                                                <i data-lucide="check-circle" class="w-5 h-5 text-green-500"></i>
+                                            </div>
+                                            <div>
+                                                <div class="text-white font-medium" x-text="trade.symbol"></div>
+                                                <div class="text-slate-400 text-sm" x-text="trade.type.toUpperCase()"></div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-white font-medium" x-text="'$' + parseFloat(transaction.amount).toLocaleString('en-US', {minimumFractionDigits: 2})"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-slate-400">Description</span>
+                                        <span class="text-slate-300" x-text="transaction.description || '-'"></span>
+                                    </div>
+                                    <div class="mt-2 text-xs text-slate-500" x-text="new Date(transaction.created_at).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})"></div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Desktop Table View -->
+                        <div class="hidden lg:block overflow-x-auto">
+                            <template x-if="transactions.length === 0">
+                                <div class="text-center py-12">
+                                    <i data-lucide="inbox" class="w-12 h-12 mx-auto text-gray-400 mb-4"></i>
+                                    <p class="text-gray-400">No transactions found</p>
+                                </div>
+                            </template>
+                            <template x-if="transactions.length > 0">
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="border-b border-gray-700">
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Type</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Amount</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Description</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-700">
+                                        <template x-for="transaction in transactions" :key="transaction.id">
+                                            <tr class="hover:bg-gray-800/50 transition-colors duration-300">
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center space-x-3">
+                                                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/20 to-blue-500/20 flex items-center justify-center">
+                                                            <i data-lucide="activity" class="w-5 h-5 text-indigo-500"></i>
+                                                        </div>
+                                                        <div>
+                                                            <div class="text-white font-medium" x-text="transaction.type"></div>
+                                                            <div class="text-slate-400 text-sm">Transaction</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4 text-white font-medium" x-text="'$' + parseFloat(transaction.amount).toLocaleString('en-US', {minimumFractionDigits: 2})"></td>
+                                                <td class="px-6 py-4 text-slate-300" x-text="transaction.description || '-'"></td>
+                                                <td class="px-6 py-4 text-slate-300 font-light" x-text="new Date(transaction.created_at).toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </template>
+                        </div>
+
+                        <!-- Transactions Info -->
+                        <div class="mt-6 text-center" x-show="transactions.length > 0">
+                            <p class="text-sm text-gray-400" x-text="transactions.length + ' transaction(s) found'"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+<script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+</script>
+
+  </div>
+</div>
+
+
+
+
+
+<!-- Modern Mobile Navigation with Glassmorphism -->
+<link href="https://unpkg.com/lucide@latest" rel="stylesheet">
+
+<div class="fixed bottom-0 w-full z-30 md:hidden" x-data="{ fabOpen: false }" x-cloak>
+  <!-- Bottom Navigation Bar with Glassmorphism -->
+  <div class="flex justify-between items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg px-6 py-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] relative border-t border-gray-200/20 dark:border-gray-700/20">
+    <!-- Language Selector (Mobile) -->
+    <div class="group flex flex-col items-center relative">
+      <div class="relative">
+        <div class="gtranslate_wrapper_mobile_nav"></div>
+        <style>
+          .gtranslate_wrapper_mobile_nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+          }
+
+          .gtranslate_wrapper_mobile_nav .gt_float_wrapper {
+            position: static !important;
+            transform: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            width: auto !important;
+            height: auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+          }
+
+          .gtranslate_wrapper_mobile_nav .gt_float_wrapper a {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            text-decoration: none !important;
+            transition: all 0.2s ease !important;
+          }
+
+          .gtranslate_wrapper_mobile_nav .gt_float_wrapper a:hover {
+            transform: scale(1.05) !important;
+          }
+
+          .gtranslate_wrapper_mobile_nav .gt_float_wrapper img {
+            width: 24px !important;
+            height: 24px !important;
+            border-radius: 4px !important;
+            margin: 0 !important;
+          }
+
+          .gtranslate_wrapper_mobile_nav .gt_float_wrapper .gt_options {
+            position: fixed !important;
+            bottom: 80px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            background: white !important;
+            border: 1px solid #e5e7eb !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+            z-index: 1000 !important;
+            max-height: 300px !important;
+            overflow-y: auto !important;
+            width: 280px !important;
+            max-width: 90vw !important;
+          }
+
+          .dark .gtranslate_wrapper_mobile_nav .gt_float_wrapper .gt_options {
+            background: #374151 !important;
+            border-color: #4b5563 !important;
+          }
+
+          .gtranslate_wrapper_mobile_nav .gt_float_wrapper .gt_options a {
+            padding: 8px 12px !important;
+            display: flex !important;
+            align-items: center !important;
+            flex-direction: row !important;
+            gap: 8px !important;
+            color: #374151 !important;
+            font-size: 14px !important;
+            border-bottom: 1px solid #f3f4f6 !important;
+          }
+
+          .dark .gtranslate_wrapper_mobile_nav .gt_float_wrapper .gt_options a {
+            color: #f9fafb !important;
+            border-bottom-color: #4b5563 !important;
+          }
+
+          .gtranslate_wrapper_mobile_nav .gt_float_wrapper .gt_options a:hover {
+            background: #f3f4f6 !important;
+            transform: none !important;
+          }
+
+          .dark .gtranslate_wrapper_mobile_nav .gt_float_wrapper .gt_options a:hover {
+            background: #4b5563 !important;
+          }
+
+          .gtranslate_wrapper_mobile_nav .gt_float_wrapper .gt_options a:last-child {
+            border-bottom: none !important;
+          }
+
+          .gtranslate_wrapper_mobile_nav .gt_float_wrapper .gt_options img {
+            width: 20px !important;
+            height: 20px !important;
+          }
+        </style>
+        <script>
+          if (!window.gtranslateSettingsMobileNav) {
+            window.gtranslateSettingsMobileNav = {
+              "default_language": "en",
+              "wrapper_selector": ".gtranslate_wrapper_mobile_nav",
+              "flag_style": "3d",
+              "alt_flags": {"en": "usa"},
+              "switcher_horizontal_position": "center",
+              "switcher_vertical_position": "bottom"
+            };
+
+            // Load script for mobile nav if not already loaded
+            var script = document.createElement('script');
+            script.src = 'https://cdn.gtranslate.net/widgets/latest/float.js';
+            script.defer = true;
+            document.head.appendChild(script);
+          }
+        </script>
+
+        <i data-lucide="globe" class="w-6 h-6 text-gray-500 group-hover:text-blue-600 transition-colors duration-200"></i>
+      </div>
+      <span class="text-xs mt-1 text-gray-500 group-hover:text-blue-600">Language</span>
+    </div>
+
+    <a href="DEPOSIT.html"
+       class="group flex flex-col items-center relative">
+      <div class="p-2 rounded-xl transition-all duration-300 ease-out
+                  hover:bg-gray-100 dark:hover:bg-gray-800">
+        <i data-lucide="banknote" class="w-6 h-6
+           text-gray-500 group-hover:text-blue-600 dark:text-gray-400 dark:group-hover:text-blue-400
+           transition-colors duration-300"></i>
+      </div>
+      <span class="text-xs font-medium mt-1
+            text-gray-500 group-hover:text-blue-600 dark:text-gray-400 dark:group-hover:text-blue-400
+            transition-colors duration-300">Deposit</span>
+    </a>
+
+    <a href="PROFILE.html"
+       class="group flex flex-col items-center relative">
+      <div class="p-2 rounded-xl transition-all duration-300 ease-out
+                  hover:bg-gray-100 dark:hover:bg-gray-800">
+        <i data-lucide="user" class="w-6 h-6
+           text-gray-500 group-hover:text-blue-600 dark:text-gray-400 dark:group-hover:text-blue-400
+           transition-colors duration-300"></i>
+      </div>
+      <span class="text-xs font-medium mt-1
+            text-gray-500 group-hover:text-blue-600 dark:text-gray-400 dark:group-hover:text-blue-400
+            transition-colors duration-300">Profile</span>
+    </a>
+
+    <!-- Animated FAB Button -->
+    <button @click="fabOpen = !fabOpen"
+            class="absolute -top-7 left-1/2 transform -translate-x-1/2
+                   bg-gradient-to-r from-blue-600 to-indigo-600 text-white
+                   w-14 h-14 rounded-full flex items-center justify-center
+                   shadow-[0_8px_30px_rgba(59,130,246,0.5)]
+                   border-4 border-white dark:border-gray-900
+                   hover:scale-110 hover:shadow-[0_8px_35px_rgba(59,130,246,0.6)]
+                   active:scale-95
+                   transition-all duration-300 ease-out">
+      <i data-lucide="zap" class="w-6 h-6 transform transition-transform group-hover:scale-110"></i>
+      <!-- Pulse Effect -->
+      <span class="absolute w-full h-full rounded-full bg-blue-500 animate-ping opacity-20"></span>
+    </button>
+
+<a href="SUPPORT.html"
+   class="flex flex-col items-center
+          text-gray-500
+          hover:text-blue-600">
+  <i data-lucide="life-buoy" class="w-6 h-6"></i>
+  <span class="text-xs mt-1">Support</span>
+</a>
+
+
+
+   <a href="DASHBOARD.html"
+   class="flex flex-col items-center
+          text-gray-500 hover:text-blue-600">
+ <i data-lucide="home" class="w-6 h-6 transition-colors duration-200"></i>
+  <span class="text-xs mt-1">Home</span>
+</a>
+  </div>
+
+  <!-- Modern FAB Overlay Menu -->
+  <div x-show="fabOpen"
+       @click.away="fabOpen = false"
+       class="fixed inset-0 bg-gray-900/70 backdrop-blur-sm z-40 flex items-center justify-center p-4"
+       x-transition:enter="transition ease-out duration-300"
+       x-transition:enter-start="opacity-0"
+       x-transition:enter-end="opacity-100"
+       x-transition:leave="transition ease-in duration-200"
+       x-transition:leave-start="opacity-100"
+       x-transition:leave-end="opacity-0" x-cloak>
+
+    <!-- Menu Card -->
+    <div class="bg-gray-900 p-6 rounded-2xl
+                shadow-[0_8px_30px_rgba(0,0,0,0.3)]
+                space-y-4 w-72 max-w-full
+                border border-gray-700
+                transform transition-all duration-300
+                animate-slideUp">
+
+      <!-- Quick Actions Grid -->
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <a href="PREMIUM.html"
+           class="flex flex-col items-center p-4 rounded-xl
+                  bg-gray-800 border border-gray-700
+                  hover:bg-gray-700 hover:shadow-lg hover:scale-105 transition-all duration-300
+                  group">
+          <i data-lucide="trending-up" class="w-6 h-6 mb-2 text-blue-400
+                                              group-hover:scale-110 transition-transform duration-300"></i>
+          <span class="text-sm font-medium text-gray-200">Invest</span>
+        </a>
+
+        <a href="WITHDRAW.html"
+           class="flex flex-col items-center p-4 rounded-xl
+                  bg-gray-800 border border-gray-700
+                  hover:bg-gray-700 hover:shadow-lg hover:scale-105 transition-all duration-300
+                  group">
+          <i data-lucide="wallet" class="w-6 h-6 mb-2 text-green-400
+                                       group-hover:scale-110 transition-transform duration-300"></i>
+          <span class="text-sm font-medium text-gray-200">Withdraw</span>
+        </a>
+      </div>
+
+      <!-- Menu Links -->
+      <div class="space-y-2">
+        <a href="DEMO.html" class="flex items-center p-3 rounded-lg text-gray-100
+                          hover:bg-gray-800
+                          transition-colors duration-200 group">
+          <i data-lucide="graduation-cap" class="w-5 h-5 mr-3 text-green-400
+                                     group-hover:scale-110 transition-transform duration-300"></i>
+          <span class="font-medium">Demo Trading</span>
+          <span class="ml-auto text-xs font-bold text-green-400">Practice</span>
+        </a>
+
+        <a href="COPY.html" class="flex items-center p-3 rounded-lg text-gray-100
+                          hover:bg-gray-800
+                          transition-colors duration-200 group">
+          <i data-lucide="copy" class="w-5 h-5 mr-3 text-blue-400
+                                     group-hover:scale-110 transition-transform duration-300"></i>
+          <span class="font-medium">Copy Trading</span>
+          <!--<span class="ml-auto text-xs font-bold text-green-400">New</span>-->
+        </a>
+
+        <a href="TRANSFER.html" class="flex items-center p-3 rounded-lg text-gray-100
+                          hover:bg-gray-800
+                          transition-colors duration-200 group">
+          <i data-lucide="refresh-ccw" class="w-5 h-5 mr-3 text-purple-400
+                                             group-hover:rotate-180 transition-transform duration-500"></i>
+          <span class="font-medium">Transfer Funds</span>
+        </a>
+
+        
+
+        <a href="#" class="flex items-center p-3 rounded-lg text-gray-100
+                          hover:bg-gray-800
+                          transition-colors duration-200 group">
+          <i data-lucide="users" class="w-5 h-5 mr-3 text-orange-400
+                                      group-hover:scale-110 transition-transform duration-300"></i>
+          <span class="font-medium">Refer Friends</span>
+          <span class="ml-auto text-xs font-bold text-orange-400">+5%</span>
+        </a>
+
+        <a href="SUPPORT.html" class="flex items-center p-3 rounded-lg text-gray-100
+                                               hover:bg-gray-800
+                                               transition-colors duration-200 group">
+          <i data-lucide="life-buoy" class="w-5 h-5 mr-3 text-cyan-400
+                                           group-hover:scale-110 transition-transform duration-300"></i>
+          <span class="font-medium">Support</span>
+        </a>
+
+        <a href="BOT.html" class="flex items-center p-3 rounded-lg text-gray-100
+                          hover:bg-gray-800
+                          transition-colors duration-200 group">
+          <i data-lucide="newspaper" class="w-5 h-5 mr-3 text-indigo-400
+                                          group-hover:scale-110 transition-transform duration-300"></i>
+          <span class="font-medium">Bots Trading</span>
+        </a>
+      </div>
+
+      <!-- Close Button -->
+      <button @click="fabOpen = false"
+              class="absolute top-2 right-2 p-2 rounded-full
+                     text-gray-400 hover:text-gray-200
+                     hover:bg-gray-800
+                     transition-colors duration-200">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </div>
+
+  <style>
+    @keyframes  slideUp {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-slideUp {
+      animation: slideUp 0.3s ease-out forwards;
+    }
+  </style>
+</div>
+
+<!-- Script for Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  // Initialize Lucide icons
+  document.addEventListener('DOMContentLoaded', function() {
+    lucide.createIcons();
+  });
+
+  // Re-initialize icons when Alpine renders new content
+  document.addEventListener('alpine:init', () => {
+    Alpine.nextTick(() => {
+      lucide.createIcons();
+    });
+  });
+</script>
+
+<style>
+  @keyframes  fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .animate-fadeIn {
+    animation: fadeIn 0.3s ease-out;
+  }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+<!-- Live Crypto Prices Script -->
+<script>
+// Alpine.js component for live crypto prices
+function cryptoPrices() {
+  return {
+    btcPrice: null,
+    ethPrice: null,
+    btcChange: 0,
+    ethChange: 0,
+    lastUpdate: null,
+
+    async fetchPrices() {
+      try {
+        // Using CoinGecko API (free, no API key required)
+        const response = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true');
+        const data = await response.json();
+
+        if (data.bitcoin && data.ethereum) {
+          this.btcPrice = Math.round(data.bitcoin.usd);
+          this.ethPrice = Math.round(data.ethereum.usd);
+          this.btcChange = data.bitcoin.usd_24h_change || 0;
+          this.ethChange = data.ethereum.usd_24h_change || 0;
+          this.lastUpdate = new Date();
+
+          console.log('Crypto prices updated:', {
+            BTC: this.btcPrice,
+            ETH: this.ethPrice,
+            time: this.lastUpdate
+          });
+        }
+      } catch (error) {
+        console.error('Error fetching crypto prices:', error);
+        // Fallback to static values on error
+        this.btcPrice = this.btcPrice || 45320;
+        this.ethPrice = this.ethPrice || 2850;
+      }
+
+      // Update prices every 30 seconds
+      setTimeout(() => this.fetchPrices(), 30000);
+    }
+  }
+}
+
+// Initialize when Alpine is ready
+document.addEventListener('alpine:init', () => {
+  // Register the component globally
+  Alpine.data('cryptoPrices', cryptoPrices);
+});
+</script>
+
+<div class="gtranslate_wrapper"></div>
+<script>
+    window.gtranslateSettings = {
+        default_language: "en",
+        alt_flags:{"en":"usa"},
+        wrapper_selector: ".gtranslate_wrapper",
+        flag_style: "3d",
+    };
+</script>
+<script src="https://cdn.gtranslate.net/widgets/latest/float.js" defer></script>
+</body>
+</html>
