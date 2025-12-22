@@ -43,10 +43,38 @@
                         </div>
                         <span class="text-xl font-bold">Admin Panel</span>
                     </div>
-                    <button @click="logout()" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                        Logout
-                    </button>
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <button @click="notifOpen = !notifOpen" class="relative p-2 hover:bg-gray-700 rounded-lg transition-colors">
+                                <i data-lucide="bell" class="w-5 h-5 text-gray-300"></i>
+                                <span x-show="unreadNotifications.length > 0" class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                            </button>
+                            <div x-show="notifOpen" @click.away="notifOpen = false" class="absolute right-0 mt-2 w-80 bg-gray-800 border border-gray-700 rounded-lg shadow-xl z-50 max-h-96 overflow-y-auto">
+                                <div class="p-3 border-b border-gray-700 font-semibold">Notifications</div>
+                                <template x-for="notif in unreadNotifications.slice(0, 10)" :key="notif.id">
+                                    <div class="p-3 border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer">
+                                        <div class="flex items-start gap-2">
+                                            <div :class="notif.type === 'deposit' ? 'bg-green-600/20 text-green-400' : notif.type === 'withdrawal' ? 'bg-orange-600/20 text-orange-400' : 'bg-blue-600/20 text-blue-400'" class="p-2 rounded flex-shrink-0">
+                                                <i :data-lucide="notif.type === 'deposit' ? 'arrow-down' : notif.type === 'withdrawal' ? 'arrow-up' : 'user-plus'" class="w-4 h-4"></i>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <p class="text-sm font-medium" x-text="notif.title"></p>
+                                                <p class="text-xs text-gray-400 mt-1" x-text="notif.message"></p>
+                                                <p class="text-xs text-gray-500 mt-1" x-text="formatTime(notif.created_at)"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template x-if="unreadNotifications.length === 0">
+                                    <div class="p-4 text-center text-gray-400 text-sm">No notifications</div>
+                                </template>
+                            </div>
+                        </div>
+                        <button @click="logout()" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            Logout
+                        </button>
+                    </div>
                 </div>
             </div>
         </nav>
@@ -503,6 +531,8 @@
         function adminDashboard() {
             return {
                 activeTab: 'deposits',
+                notifOpen: false,
+                unreadNotifications: [],
                 stats: { total_users: 0, new_users_today: 0, pending_deposits: 0, pending_withdrawals: 0, pending_subscriptions: 0, active_trade_rules: 0 },
                 deposits: [],
                 withdrawals: [],
@@ -531,9 +561,19 @@
                         this.loadSubscriptions(),
                         this.loadUsers(),
                         this.loadSignups(),
-                        this.loadTradeRules()
+                        this.loadTradeRules(),
+                        this.loadNotifications()
                     ]);
                     lucide.createIcons();
+                    setInterval(() => this.loadNotifications(), 5000);
+                },
+                
+                async loadNotifications() {
+                    try {
+                        const res = await fetch('/api/admin/notifications');
+                        const data = await res.json();
+                        if (data.success) this.unreadNotifications = data.notifications || [];
+                    } catch (e) { console.error('Failed to load notifications', e); }
                 },
 
                 async loadStats() {

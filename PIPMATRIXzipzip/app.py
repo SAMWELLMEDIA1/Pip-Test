@@ -1383,6 +1383,56 @@ def get_new_signups():
         } for u in new_users]
     })
 
+@app.route('/api/admin/notifications', methods=['GET'])
+@login_required
+@admin_required
+def get_admin_notifications():
+    notifications = []
+    
+    # Get last 10 deposits
+    deposits = Transaction.query.filter_by(type='deposit').order_by(Transaction.created_at.desc()).limit(10).all()
+    for d in deposits:
+        user = User.query.get(d.user_id)
+        notifications.append({
+            'id': f'deposit-{d.id}',
+            'type': 'deposit',
+            'title': f'New Deposit from {user.username if user else "Unknown"}',
+            'message': f'${d.amount:,.2f} - Status: {d.status}',
+            'created_at': d.created_at.isoformat() if d.created_at else None
+        })
+    
+    # Get last 10 withdrawals
+    withdrawals = Transaction.query.filter_by(type='withdrawal').order_by(Transaction.created_at.desc()).limit(10).all()
+    for w in withdrawals:
+        user = User.query.get(w.user_id)
+        notifications.append({
+            'id': f'withdrawal-{w.id}',
+            'type': 'withdrawal',
+            'title': f'New Withdrawal from {user.username if user else "Unknown"}',
+            'message': f'${w.amount:,.2f} - Status: {w.status}',
+            'created_at': w.created_at.isoformat() if w.created_at else None
+        })
+    
+    # Get last 10 signups
+    signups = User.query.filter_by(is_admin=False).order_by(User.created_at.desc()).limit(10).all()
+    for s in signups:
+        notifications.append({
+            'id': f'signup-{s.id}',
+            'type': 'signup',
+            'title': f'New User Signup',
+            'message': f'{s.email} ({s.full_name})',
+            'created_at': s.created_at.isoformat() if s.created_at else None
+        })
+    
+    # Sort by created_at descending and return latest 30
+    notifications.sort(key=lambda x: x['created_at'] or '', reverse=True)
+    notifications = notifications[:30]
+    
+    return jsonify({
+        'success': True,
+        'notifications': notifications
+    })
+
 @app.route('/api/admin/deposits', methods=['GET'])
 @login_required
 @admin_required
