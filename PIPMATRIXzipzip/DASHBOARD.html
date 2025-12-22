@@ -1619,11 +1619,35 @@ function dashboardData() {
                 this.drawChart();
             },
             
-            changeAsset() {
+            async changeAsset() {
                 const config = this.assetConfig[this.selectedAsset];
                 this.priceDecimals = config.decimals;
-                this.currentPrice = config.base + (Math.random() - 0.5) * config.volatility;
-                this.priceChange = (Math.random() - 0.5) * 2;
+                
+                // Fetch live prices for BTC and ETH
+                if (this.selectedAsset === 'BTC/USD' || this.selectedAsset === 'ETH/USD') {
+                    try {
+                        const assetMap = { 'BTC/USD': 'bitcoin', 'ETH/USD': 'ethereum' };
+                        const response = await fetch(`/api/crypto/prices?symbols=${assetMap[this.selectedAsset]}`);
+                        const data = await response.json();
+                        
+                        if (data.success && data.prices) {
+                            const priceKey = this.selectedAsset === 'BTC/USD' ? 'BITCOIN' : 'ETHEREUM';
+                            const livePrice = data.prices[priceKey];
+                            if (livePrice) {
+                                this.currentPrice = livePrice.price;
+                                this.priceChange = livePrice.change_24h || (Math.random() - 0.5) * 2;
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error fetching live price:', e);
+                        this.currentPrice = config.base + (Math.random() - 0.5) * config.volatility;
+                        this.priceChange = (Math.random() - 0.5) * 2;
+                    }
+                } else {
+                    this.currentPrice = config.base + (Math.random() - 0.5) * config.volatility;
+                    this.priceChange = (Math.random() - 0.5) * 2;
+                }
+                
                 this.priceHistory = [];
                 this.candleData = [];
                 this.generateInitialData();

@@ -8,6 +8,7 @@ from models import db, User, Account, Transaction, Investment, Trade, Loan, Copy
 from datetime import datetime, timedelta
 import secrets
 import qrcode
+import requests
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', secrets.token_hex(32))
@@ -1848,6 +1849,38 @@ def copy_trade():
         'signals': signals,
         'message': f'Generated 5 trading signals from {expert_name}'
     })
+
+@app.route('/api/crypto/prices', methods=['GET'])
+def get_crypto_prices():
+    try:
+        symbols = request.args.get('symbols', 'bitcoin,ethereum').split(',')
+        response = requests.get(
+            'https://api.coingecko.com/api/v3/simple/price',
+            params={
+                'ids': ','.join(symbols),
+                'vs_currencies': 'usd',
+                'include_market_cap': 'true',
+                'include_24hr_vol': 'true',
+                'include_24hr_change': 'true'
+            },
+            timeout=5
+        )
+        response.raise_for_status()
+        prices = response.json()
+        
+        result = {}
+        for symbol in symbols:
+            if symbol in prices:
+                result[symbol.upper()] = {
+                    'price': prices[symbol].get('usd', 0),
+                    'change_24h': prices[symbol].get('usd_24h_change', 0),
+                    'market_cap': prices[symbol].get('usd_market_cap', 0),
+                    'volume_24h': prices[symbol].get('usd_24h_vol', 0)
+                }
+        
+        return jsonify({'success': True, 'prices': result})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/api/admin/create-admin', methods=['POST'])
 def create_initial_admin():
