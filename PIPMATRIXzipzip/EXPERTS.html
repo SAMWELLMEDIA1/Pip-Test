@@ -15,7 +15,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="static/js/api.js"></script>
 </head>
-<body x-data="{ darkMode: localStorage.theme === 'dark' || !localStorage.theme, sidebarOpen: false, experts: [], filteredExperts: [], riskFilter: 'all', strategyFilter: 'all', page: 1, hasMore: true, loading: false }" x-init="fetchExperts(); $watch('riskFilter', filterExperts); $watch('strategyFilter', filterExperts)" :class="{ 'dark': darkMode }" class="dark text-gray-100 bg-gray-900">
+<body x-data="initExperts()" :class="{ 'dark': darkMode }" class="dark text-gray-100 bg-gray-900">
 
 <div class="min-h-screen bg-gray-900">
     <div class="max-w-7xl mx-auto px-4 py-8">
@@ -142,157 +142,139 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 <script>
-let alpineData = null;
-
-document.addEventListener('alpine:init', () => {
-    console.log('Alpine initialized');
-});
-
-async function fetchExperts(page = 1) {
-    try {
-        const response = await fetch(`/api/experts?page=${page}`);
-        const data = await response.json();
-        if (data.success) {
-            if (page === 1) {
-                alpineData.experts = data.experts;
-            } else {
-                alpineData.experts = [...alpineData.experts, ...data.experts];
-            }
-            alpineData.hasMore = data.has_more;
-            alpineData.page = page;
-            filterExperts();
-        }
-    } catch (error) {
-        console.error('Error fetching experts:', error);
-    }
-}
-
-function filterExperts() {
-    const riskFilter = document.querySelector('[x-model="riskFilter"]')?.value || 'all';
-    const strategyFilter = document.querySelector('[x-model="strategyFilter"]')?.value || 'all';
-    
-    const filtered = alpineData.experts.filter(expert => {
-        const riskMatch = riskFilter === 'all' || expert.risk_level === riskFilter;
-        const strategyMatch = strategyFilter === 'all' || expert.strategy === strategyFilter;
-        return riskMatch && strategyMatch;
-    });
-    
-    alpineData.filteredExperts = filtered;
-}
-
-async function loadMoreExperts() {
-    alpineData.loading = true;
-    await fetchExperts(alpineData.page + 1);
-    alpineData.loading = false;
-}
-
-async function copyExpert(expert) {
-    const { value: allocation } = await Swal.fire({
-        title: `Copy ${expert.name}?`,
-        html: `
-            <p>Start copying <strong>${expert.name}</strong>?</p>
-            <p class="text-sm text-gray-500 mt-2">Win Rate: ${expert.win_rate}% | Followers: ${expert.total_followers.toLocaleString()}</p>
-            <p class="text-sm text-gray-600 mt-2">Minimum allocation: $${expert.min_allocation.toLocaleString()}</p>
-            <input type="number" id="allocation" class="swal2-input" placeholder="Enter allocation amount" min="${expert.min_allocation}" value="${expert.min_allocation}">
-        `,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonText: 'Generate Signals',
-        cancelButtonText: 'Cancel',
-        didOpen: () => {
-            document.getElementById('allocation').focus();
-        }
-    });
-
-    if (allocation) {
-        alpineData.loading = true;
-        try {
-            const response = await fetch('/api/copy-trade', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ expert_id: expert.id, expert_name: expert.name })
-            });
-            const result = await response.json();
-            if (result.success) {
-                showTradingSignals(expert, result.signals, allocation);
-            }
-        } catch (error) {
-            console.error('Error copying expert:', error);
-            Swal.fire('Error', 'Failed to generate signals', 'error');
-        }
-        alpineData.loading = false;
-    }
-}
-
-function showTradingSignals(expert, signals, allocation) {
-    let signalsHtml = `
-        <div class="text-left">
-            <h3 class="font-bold text-lg mb-4">5 Trading Signals from ${expert.name}</h3>
-            <p class="text-sm text-gray-600 mb-4">Allocation: <strong>$${allocation}</strong></p>
-            <div class="space-y-3 max-h-96 overflow-y-auto">
-    `;
-    
-    signals.forEach((signal, idx) => {
-        signalsHtml += `
-            <div class="bg-gray-100 p-3 rounded border-l-4 ${signal.side === 'BUY' ? 'border-green-500' : 'border-red-500'}">
-                <div class="flex justify-between items-center mb-2">
-                    <strong>${signal.symbol}</strong>
-                    <span class="px-2 py-1 rounded text-xs font-bold ${signal.side === 'BUY' ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}">${signal.side}</span>
-                </div>
-                <div class="text-sm text-gray-700 space-y-1">
-                    <div>Entry: $${signal.entry_price.toFixed(2)}</div>
-                    <div class="text-green-600">Take Profit: $${signal.take_profit.toFixed(2)}</div>
-                    <div class="text-red-600">Stop Loss: $${signal.stop_loss.toFixed(2)}</div>
-                    <div>Confidence: <span class="font-bold">${signal.confidence}</span></div>
-                </div>
-            </div>
-        `;
-    });
-    
-    signalsHtml += `
-            </div>
-        </div>
-    `;
-    
-    Swal.fire({
-        title: 'Trading Signals Generated! ✓',
-        html: signalsHtml,
-        icon: 'success',
-        confirmButtonText: 'Start Copy Trading',
-        width: '500px'
-    }).then(result => {
-        if (result.isConfirmed) {
-            Swal.fire('Success!', 'You are now copying this expert. Monitor your portfolio.', 'success');
-        }
-    });
-}
-
-// Initialize Alpine data
-window.addEventListener('load', () => {
-    const el = document.body;
-    alpineData = el.__x?.getUnobservedData?.() || {
+function initExperts() {
+    return {
+        darkMode: localStorage.theme === 'dark' || !localStorage.theme,
         experts: [],
         filteredExperts: [],
         riskFilter: 'all',
         strategyFilter: 'all',
         page: 1,
         hasMore: true,
-        loading: false
-    };
-    
-    if (!el.__x) {
-        console.log('Initializing Alpine...');
-        // Set initial data for Alpine
-        const bodyData = document.querySelector('body');
-        if (bodyData && bodyData.__x) {
-            alpineData = bodyData.__x.getUnobservedData();
+        loading: false,
+        
+        init() {
+            this.$watch('riskFilter', () => this.filterExperts());
+            this.$watch('strategyFilter', () => this.filterExperts());
+            this.fetchExperts();
+        },
+        
+        async fetchExperts() {
+            try {
+                const response = await fetch(`/api/experts?page=${this.page}`);
+                const data = await response.json();
+                if (data.success) {
+                    if (this.page === 1) {
+                        this.experts = data.experts;
+                    } else {
+                        this.experts = [...this.experts, ...data.experts];
+                    }
+                    this.hasMore = data.has_more;
+                    this.filterExperts();
+                }
+            } catch (error) {
+                console.error('Error fetching experts:', error);
+            }
+        },
+        
+        filterExperts() {
+            this.filteredExperts = this.experts.filter(expert => {
+                const riskMatch = this.riskFilter === 'all' || expert.risk_level === this.riskFilter;
+                const strategyMatch = this.strategyFilter === 'all' || expert.strategy === this.strategyFilter;
+                return riskMatch && strategyMatch;
+            });
+        },
+        
+        async loadMoreExperts() {
+            this.loading = true;
+            this.page++;
+            await this.fetchExperts();
+            this.loading = false;
+        },
+        
+        async copyExpert(expert) {
+            const { value: allocation } = await Swal.fire({
+                title: `Copy ${expert.name}?`,
+                html: `
+                    <p>Start copying <strong>${expert.name}</strong>?</p>
+                    <p class="text-sm text-gray-500 mt-2">Win Rate: ${expert.win_rate}% | Followers: ${expert.total_followers.toLocaleString()}</p>
+                    <p class="text-sm text-gray-600 mt-2">Minimum allocation: $${expert.min_allocation.toLocaleString()}</p>
+                    <input type="number" id="allocation" class="swal2-input" placeholder="Enter allocation amount" min="${expert.min_allocation}" value="${expert.min_allocation}">
+                `,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Generate Signals',
+                cancelButtonText: 'Cancel',
+                didOpen: () => {
+                    document.getElementById('allocation').focus();
+                }
+            });
+
+            if (allocation) {
+                this.loading = true;
+                try {
+                    const response = await fetch('/api/copy-trade', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ expert_id: expert.id, expert_name: expert.name })
+                    });
+                    const result = await response.json();
+                    if (result.success) {
+                        this.showTradingSignals(expert, result.signals, allocation);
+                    }
+                } catch (error) {
+                    console.error('Error copying expert:', error);
+                    Swal.fire('Error', 'Failed to generate signals', 'error');
+                }
+                this.loading = false;
+            }
+        },
+        
+        showTradingSignals(expert, signals, allocation) {
+            let signalsHtml = `
+                <div class="text-left">
+                    <h3 class="font-bold text-lg mb-4">5 Trading Signals from ${expert.name}</h3>
+                    <p class="text-sm text-gray-600 mb-4">Allocation: <strong>$${allocation}</strong></p>
+                    <div class="space-y-3 max-h-96 overflow-y-auto">
+            `;
+            
+            signals.forEach((signal, idx) => {
+                signalsHtml += `
+                    <div class="bg-gray-100 p-3 rounded border-l-4 ${signal.side === 'BUY' ? 'border-green-500' : 'border-red-500'}">
+                        <div class="flex justify-between items-center mb-2">
+                            <strong>${signal.symbol}</strong>
+                            <span class="px-2 py-1 rounded text-xs font-bold ${signal.side === 'BUY' ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}">${signal.side}</span>
+                        </div>
+                        <div class="text-sm text-gray-700 space-y-1">
+                            <div>Entry: $${signal.entry_price.toFixed(2)}</div>
+                            <div class="text-green-600">Take Profit: $${signal.take_profit.toFixed(2)}</div>
+                            <div class="text-red-600">Stop Loss: $${signal.stop_loss.toFixed(2)}</div>
+                            <div>Confidence: <span class="font-bold">${signal.confidence}</span></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            signalsHtml += `
+                    </div>
+                </div>
+            `;
+            
+            Swal.fire({
+                title: 'Trading Signals Generated! ✓',
+                html: signalsHtml,
+                icon: 'success',
+                confirmButtonText: 'Start Copy Trading',
+                width: '500px'
+            }).then(result => {
+                if (result.isConfirmed) {
+                    Swal.fire('Success!', 'You are now copying this expert. Monitor your portfolio.', 'success');
+                }
+            });
         }
-    }
-    
-    fetchExperts(1);
-});
+    };
+}
 </script>
 
 </body>

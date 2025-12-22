@@ -1774,7 +1774,6 @@ def get_wallet_connections():
     })
 
 @app.route('/api/experts', methods=['GET'])
-@login_required
 def get_experts():
     import random
     page = request.args.get('page', 1, type=int)
