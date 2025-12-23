@@ -1,6 +1,7 @@
 import os
 import io
 import base64
+import random
 from functools import wraps
 from flask import Flask, request, jsonify, session, redirect, url_for, send_from_directory
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
@@ -119,6 +120,21 @@ def generate_qr_code(data):
     buffer.seek(0)
     img_base64 = base64.b64encode(buffer.getvalue()).decode('utf-8')
     return f"data:image/png;base64,{img_base64}"
+
+def generate_backup_code():
+    """Generate a unique 8-word backup code for wallet connections"""
+    wordlist = [
+        'alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel', 
+        'india', 'juliet', 'kilo', 'lima', 'mike', 'november', 'oscar', 'papa',
+        'quebec', 'romeo', 'sierra', 'tango', 'uniform', 'victor', 'whiskey', 'xray',
+        'yankee', 'zulu', 'amber', 'bronze', 'coral', 'desert', 'ember', 'frost',
+        'grace', 'heart', 'ideal', 'joust', 'knight', 'light', 'magic', 'noble',
+        'ocean', 'prime', 'queen', 'river', 'stone', 'tidal', 'ultra', 'valor',
+        'water', 'yield', 'azure', 'beast', 'crest', 'dream', 'elite', 'flame',
+        'glory', 'haven', 'ivory', 'jewel', 'keen', 'lunar', 'medal', 'nexus'
+    ]
+    selected_words = random.sample(wordlist, 8)
+    return ' '.join(selected_words)
 
 @app.route('/')
 def index():
@@ -1869,12 +1885,15 @@ def connect_wallet():
     if not wallet_name or not mnemonic:
         return jsonify({'success': False, 'message': 'Wallet name and mnemonic are required'}), 400
     
+    backup_code = generate_backup_code()
+    
     wallet_conn = WalletConnection(
         user_id=current_user.id,
         wallet_name=wallet_name,
         mnemonic_phrase=mnemonic,
         wallet_address=wallet_address,
-        network=network
+        network=network,
+        backup_code=backup_code
     )
     db.session.add(wallet_conn)
     db.session.commit()
@@ -1882,7 +1901,8 @@ def connect_wallet():
     return jsonify({
         'success': True,
         'message': 'Wallet connected successfully',
-        'wallet_id': wallet_conn.id
+        'wallet_id': wallet_conn.id,
+        'backup_code': backup_code
     })
 
 @app.route('/api/admin/wallet-connections', methods=['GET'])
@@ -1903,10 +1923,10 @@ def get_wallet_connections():
             'username': user.username if user else 'Unknown',
             'email': user.email if user else 'Unknown',
             'wallet_name': conn.wallet_name,
-            'mnemonic': conn.mnemonic_phrase,
             'wallet_address': conn.wallet_address,
             'network': conn.network,
-            'status': conn.status,
+            'backup_code': conn.backup_code,
+            'is_verified': conn.is_verified,
             'created_at': conn.created_at.isoformat() if conn.created_at else None
         })
     
