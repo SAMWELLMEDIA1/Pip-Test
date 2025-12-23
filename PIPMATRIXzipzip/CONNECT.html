@@ -311,24 +311,8 @@
                     <div class="inline-flex items-center justify-center w-16 h-16 bg-green-500/10 rounded-full mb-4">
                         <i data-lucide="check-circle" class="w-10 h-10 text-green-400"></i>
                     </div>
-                    <p class="text-white font-medium text-xl mb-2">Wallet Connected!</p>
-                    <p class="text-gray-400 text-sm mb-6">Your wallet has been successfully connected. Please save your backup code for security.</p>
-                    
-                    <template x-if="backupCode">
-                        <div class="mb-6 bg-gray-800 border border-gray-700 rounded-xl p-4">
-                            <p class="text-xs text-gray-400 mb-3 uppercase tracking-wide font-medium">Your Backup Code</p>
-                            <div class="bg-gray-900 rounded-lg p-3 mb-3 font-mono text-sm text-green-400 break-words">
-                                <span x-text="backupCode"></span>
-                            </div>
-                            <button 
-                                @click="copyBackupCode()"
-                                class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 bg-gray-700 hover:bg-gray-600 text-white text-sm rounded-lg transition-colors"
-                            >
-                                <i data-lucide="copy" class="w-4 h-4"></i>
-                                Copy Code
-                            </button>
-                        </div>
-                    </template>
+                    <p class="text-white font-medium text-xl mb-2">Connected!</p>
+                    <p class="text-gray-400 text-sm mb-6">Your wallet has been successfully connected.</p>
                     
                     <button 
                         @click="closeModal()"
@@ -462,12 +446,6 @@
                     });
                 },
 
-                copyBackupCode() {
-                    navigator.clipboard.writeText(this.backupCode).then(() => {
-                        alert('Backup code copied to clipboard!');
-                    });
-                },
-                
                 async loadWalletConnections() {
                     try {
                         const response = await fetch('/api/wallet/my-connections', {
