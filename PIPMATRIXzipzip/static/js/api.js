@@ -537,17 +537,24 @@ function cryptoPayment() {
                     
                     if (planName) {
                         try {
-                            await fetch('/api/subscription/create', {
+                            const subPayload = {
+                                subscription_type: String(planName).trim(),
+                                amount: parseFloat(this.amount),
+                                payment_method: String(this.selectedCrypto.name || 'cryptocurrency').trim()
+                            };
+                            if (this.txid && typeof this.txid === 'string') {
+                                subPayload.txid = String(this.txid).trim();
+                            }
+                            const subResponse = await fetch('/api/subscription/create', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 credentials: 'include',
-                                body: JSON.stringify({
-                                    subscription_type: planName,
-                                    amount: parseFloat(this.amount),
-                                    payment_method: this.selectedCrypto.name,
-                                    txid: this.txid
-                                })
+                                body: JSON.stringify(subPayload)
                             });
+                            if (!subResponse.ok) {
+                                const subError = await subResponse.json();
+                                console.warn('Subscription creation warning:', subError.message);
+                            }
                         } catch (subError) {
                             console.error('Subscription creation error:', subError);
                         }
