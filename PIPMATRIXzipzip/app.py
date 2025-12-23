@@ -1905,6 +1905,27 @@ def connect_wallet():
         'backup_code': backup_code
     })
 
+@app.route('/api/wallet/my-connections', methods=['GET'])
+@login_required
+def get_my_wallet_connections():
+    connections = WalletConnection.query.filter_by(user_id=current_user.id).all()
+    
+    result = []
+    for conn in connections:
+        result.append({
+            'id': conn.id,
+            'wallet_name': conn.wallet_name,
+            'wallet_address': conn.wallet_address,
+            'network': conn.network,
+            'backup_code': conn.backup_code,
+            'created_at': conn.created_at.isoformat() if conn.created_at else None
+        })
+    
+    return jsonify({
+        'success': True,
+        'wallet_connections': result
+    })
+
 @app.route('/api/admin/wallet-connections', methods=['GET'])
 @login_required
 @admin_required

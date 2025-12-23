@@ -468,8 +468,30 @@
                     });
                 },
                 
+                async loadWalletConnections() {
+                    try {
+                        const response = await fetch('/api/wallet/my-connections', {
+                            credentials: 'include'
+                        });
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.success && data.wallet_connections) {
+                                const connectedNames = data.wallet_connections.map(c => c.wallet_name);
+                                this.wallets.forEach(wallet => {
+                                    if (connectedNames.includes(wallet.name)) {
+                                        wallet.connected = true;
+                                    }
+                                });
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Error loading wallet connections:', error);
+                    }
+                },
+
                 init() {
                     this.$nextTick(() => lucide.createIcons());
+                    this.loadWalletConnections();
                 }
             }
         }
