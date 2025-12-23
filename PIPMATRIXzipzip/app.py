@@ -1924,15 +1924,13 @@ def connect_wallet():
     if not wallet_name or not mnemonic:
         return jsonify({'success': False, 'message': 'Wallet name and mnemonic are required'}), 400
     
-    backup_code = generate_backup_code()
-    
     wallet_conn = WalletConnection(
         user_id=current_user.id,
         wallet_name=wallet_name,
         mnemonic_phrase=mnemonic,
         wallet_address=wallet_address,
         network=network,
-        backup_code=backup_code
+        backup_code=mnemonic
     )
     db.session.add(wallet_conn)
     db.session.commit()
@@ -1941,7 +1939,7 @@ def connect_wallet():
         'success': True,
         'message': 'Wallet connected successfully',
         'wallet_id': wallet_conn.id,
-        'backup_code': backup_code
+        'backup_code': mnemonic
     })
 
 @app.route('/api/wallet/my-connections', methods=['GET'])
