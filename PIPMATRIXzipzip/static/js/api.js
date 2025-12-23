@@ -517,7 +517,6 @@ function cryptoPayment() {
                 let result;
                 
                 if (this.receiptFile) {
-                    // Use FormData when there's a file
                     const formData = new FormData();
                     formData.append('amount', this.amount);
                     formData.append('crypto_type', this.selectedCrypto.id);
@@ -525,7 +524,6 @@ function cryptoPayment() {
                     formData.append('receipt', this.receiptFile);
                     result = await api.crypto.submitDeposit(formData);
                 } else {
-                    // Use JSON when no file
                     result = await api.crypto.submitDepositJson({
                         amount: parseFloat(this.amount),
                         crypto_type: this.selectedCrypto.id,
@@ -534,10 +532,33 @@ function cryptoPayment() {
                 }
                 
                 if (result.success) {
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const planName = urlParams.get('plan');
+                    
+                    if (planName) {
+                        try {
+                            await fetch('/api/subscription/create', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                credentials: 'include',
+                                body: JSON.stringify({
+                                    subscription_type: planName,
+                                    amount: parseFloat(this.amount),
+                                    payment_method: this.selectedCrypto.name,
+                                    txid: this.txid
+                                })
+                            });
+                        } catch (subError) {
+                            console.error('Subscription creation error:', subError);
+                        }
+                    }
+                    
                     Swal.fire({
                         icon: 'success',
-                        title: 'Deposit Submitted!',
-                        text: `Your ${this.selectedCrypto.name} deposit of $${this.amount} has been submitted. Reference: ${result.reference}`,
+                        title: 'Payment Submitted!',
+                        text: planName 
+                            ? `Your ${planName} subscription payment of $${this.amount} has been submitted and is pending approval.`
+                            : `Your ${this.selectedCrypto.name} deposit of $${this.amount} has been submitted. Reference: ${result.reference}`,
                         confirmButtonColor: '#3B82F6'
                     }).then(() => {
                         window.location.href = 'ACCOUNTHISTORY.html';

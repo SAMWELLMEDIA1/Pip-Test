@@ -1707,7 +1707,8 @@ def create_subscription():
     
     subscription_type = data.get('subscription_type')
     amount = data.get('amount')
-    payment_method = data.get('payment_method', 'bank_transfer')
+    payment_method = data.get('payment_method', 'cryptocurrency')
+    txid = data.get('txid')
     
     if not subscription_type or not amount:
         return jsonify({'success': False, 'message': 'Subscription type and amount required'}), 400
@@ -1717,6 +1718,7 @@ def create_subscription():
         subscription_type=subscription_type,
         amount=amount,
         payment_method=payment_method,
+        txid=txid,
         status='pending'
     )
     db.session.add(subscription)
@@ -1724,8 +1726,8 @@ def create_subscription():
     
     notification = Notification(
         user_id=current_user.id,
-        title='Subscription Pending',
-        message=f'Your {subscription_type} subscription for ${amount:,.2f} is pending admin approval.',
+        title='Subscription Payment Submitted',
+        message=f'Your {subscription_type} subscription payment for ${amount:,.2f} has been submitted and is pending admin approval.',
         type='info'
     )
     db.session.add(notification)
@@ -1733,7 +1735,7 @@ def create_subscription():
     
     return jsonify({
         'success': True,
-        'message': 'Subscription created and pending admin approval',
+        'message': 'Subscription payment submitted and pending admin approval',
         'subscription_id': subscription.id
     })
 
