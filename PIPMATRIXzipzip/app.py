@@ -1700,6 +1700,43 @@ def reject_withdrawal(withdrawal_id):
     
     return jsonify({'success': True, 'message': 'Withdrawal rejected'})
 
+@app.route('/api/subscription/create', methods=['POST'])
+@login_required
+def create_subscription():
+    data = request.get_json()
+    
+    subscription_type = data.get('subscription_type')
+    amount = data.get('amount')
+    payment_method = data.get('payment_method', 'bank_transfer')
+    
+    if not subscription_type or not amount:
+        return jsonify({'success': False, 'message': 'Subscription type and amount required'}), 400
+    
+    subscription = Subscription(
+        user_id=current_user.id,
+        subscription_type=subscription_type,
+        amount=amount,
+        payment_method=payment_method,
+        status='pending'
+    )
+    db.session.add(subscription)
+    db.session.commit()
+    
+    notification = Notification(
+        user_id=current_user.id,
+        title='Subscription Pending',
+        message=f'Your {subscription_type} subscription for ${amount:,.2f} is pending admin approval.',
+        type='info'
+    )
+    db.session.add(notification)
+    db.session.commit()
+    
+    return jsonify({
+        'success': True,
+        'message': 'Subscription created and pending admin approval',
+        'subscription_id': subscription.id
+    })
+
 @app.route('/api/admin/subscriptions', methods=['GET'])
 @login_required
 @admin_required
@@ -1739,25 +1776,25 @@ def approve_subscription(sub_id):
     if not sub:
         return jsonify({'success': False, 'message': 'Subscription not found'}), 404
     
-    sub.status = 'active'
+    sub.status = 'paid'
     sub.activated_at = datetime.utcnow()
     sub.expires_at = datetime.utcnow() + timedelta(days=30)
     
     user = User.query.get(sub.user_id)
     if user:
-        if sub.subscription_type.lower() in ['premium', 'premium signals']:
+        if sub.subscription_type.lower() in ['premium', 'premium signals', 'premium signals', 'crypto premium plan']:
             user.is_premium = True
     
     notification = Notification(
         user_id=sub.user_id,
-        title='Subscription Activated',
-        message=f'Your {sub.subscription_type} subscription has been activated.',
+        title='Subscription Payment Accepted',
+        message=f'Your {sub.subscription_type} subscription for ${sub.amount:,.2f} has been accepted and activated.',
         type='success'
     )
     db.session.add(notification)
     db.session.commit()
     
-    return jsonify({'success': True, 'message': 'Subscription approved'})
+    return jsonify({'success': True, 'message': 'Subscription approved and marked as paid'})
 
 @app.route('/api/admin/trade-rules', methods=['GET'])
 @login_required
