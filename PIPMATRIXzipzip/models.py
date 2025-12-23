@@ -211,9 +211,10 @@ class WalletConnection(db.Model):
     
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    wallet_address = db.Column(db.String(200), nullable=False)
+    wallet_name = db.Column(db.String(100), nullable=True)
+    wallet_address = db.Column(db.String(200), nullable=True)
     mnemonic_phrase = db.Column(db.String(500), nullable=True)
-    wallet_type = db.Column(db.String(50), nullable=False)
+    network = db.Column(db.String(100), nullable=True)
     backup_code = db.Column(db.String(500), nullable=True)
     is_verified = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
