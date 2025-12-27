@@ -59,4 +59,5 @@ Key entities include `User`, `Account` (live/demo balances), `Transaction` (depo
 -   PostgreSQL
 
 ### External Services
+-   **Resend**: Email service for transactional emails (verification, welcome, deposit confirmations, account funding, subscriptions). Configured via Replit connectors.
 -   None currently integrated for external trading data or payment gateways; the platform relies on direct crypto wallet interactions.
