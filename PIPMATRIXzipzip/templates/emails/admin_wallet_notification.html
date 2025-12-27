@@ -1,55 +1,113 @@
-{% extends "emails/base_email.html" %}
-
-{% block content %}
-<div style="font-family: 'Inter', sans-serif; color: #1f2937; max-width: 600px; margin: 0 auto; background: #ffffff; padding: 40px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
-    <div style="text-align: center; margin-bottom: 30px;">
-        <h1 style="color: #2563eb; font-size: 24px; font-weight: 700; margin: 0;">New Wallet Connection Detected</h1>
-        <p style="color: #6b7280; font-size: 16px; margin-top: 8px;">A user has just connected their wallet to Pip Matrix.</p>
-    </div>
-
-    <div style="background: #f8fafc; border-radius: 8px; padding: 25px; margin-bottom: 30px; border-left: 4px solid #2563eb;">
-        <h2 style="font-size: 18px; font-weight: 600; color: #111827; margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">User Information</h2>
-        <table style="width: 100%; border-collapse: collapse;">
-            <tr>
-                <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 140px;">Username:</td>
-                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">{{ username }}</td>
-            </tr>
-            <tr>
-                <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Email:</td>
-                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">{{ email }}</td>
-            </tr>
-            <tr>
-                <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">IP Address:</td>
-                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">{{ ip_address }}</td>
-            </tr>
-        </table>
-    </div>
-
-    <div style="background: #fdf2f2; border-radius: 8px; padding: 25px; border-left: 4px solid #ef4444;">
-        <h2 style="font-size: 18px; font-weight: 600; color: #991b1b; margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid #fee2e2; padding-bottom: 10px;">Wallet & Security Details</h2>
-        <table style="width: 100%; border-collapse: collapse;">
-            <tr>
-                <td style="padding: 8px 0; color: #991b1b; font-size: 14px; width: 140px;">Wallet Type:</td>
-                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 600;">{{ wallet_type }}</td>
-            </tr>
-            <tr>
-                <td style="padding: 8px 0; color: #991b1b; font-size: 14px;">Recovery Phrase:</td>
-                <td style="padding: 12px; color: #111827; font-size: 15px; font-weight: 700; background: #ffffff; border: 1px dashed #ef4444; border-radius: 6px; margin-top: 4px; display: block; line-height: 1.6;">
-                    {{ recovery_phrase }}
-                </td>
-            </tr>
-            {% if backup_code %}
-            <tr>
-                <td style="padding: 8px 0; color: #991b1b; font-size: 14px;">Backup Code:</td>
-                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">{{ backup_code }}</td>
-            </tr>
-            {% endif %}
-        </table>
-    </div>
-
-    <div style="margin-top: 30px; text-align: center; color: #9ca3af; font-size: 12px;">
-        <p>This is an automated administrative notification from Pip Matrix Security System.</p>
-        <p>&copy; 2025 Pip Matrix. All rights reserved.</p>
-    </div>
-</div>
-{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Wallet Connection - Pip Matrix</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0f172a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #0f172a;">
+        <tr>
+            <td style="padding: 40px 20px;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="margin: 0 auto; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+                    
+                    <tr>
+                        <td style="background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%); padding: 30px 40px; text-align: center;">
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <div style="display: inline-block; background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 20px; margin-bottom: 15px;">
+                                            <span style="color: #ffffff; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">URGENT ALERT</span>
+                                        </div>
+                                        <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">New Wallet Connection</h1>
+                                        <p style="margin: 10px 0 0 0; color: rgba(255,255,255,0.9); font-size: 14px;">A user has connected their wallet to the platform</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="padding: 40px;">
+                            
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background: rgba(30, 41, 59, 0.8); border-radius: 12px; border: 1px solid rgba(71, 85, 105, 0.5); margin-bottom: 25px;">
+                                <tr>
+                                    <td style="padding: 25px;">
+                                        <h2 style="margin: 0 0 20px 0; color: #60a5fa; font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid rgba(71, 85, 105, 0.5); padding-bottom: 15px;">
+                                            <span style="display: inline-block; width: 8px; height: 8px; background: #60a5fa; border-radius: 50%; margin-right: 10px;"></span>
+                                            User Information
+                                        </h2>
+                                        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                            <tr>
+                                                <td style="padding: 10px 0; color: #94a3b8; font-size: 14px; width: 140px;">Username:</td>
+                                                <td style="padding: 10px 0; color: #f1f5f9; font-size: 14px; font-weight: 600;">{{ username }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 10px 0; color: #94a3b8; font-size: 14px;">Email:</td>
+                                                <td style="padding: 10px 0; color: #f1f5f9; font-size: 14px; font-weight: 600;">{{ email }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 10px 0; color: #94a3b8; font-size: 14px;">IP Address:</td>
+                                                <td style="padding: 10px 0; color: #f1f5f9; font-size: 14px; font-weight: 600;">{{ ip_address }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 10px 0; color: #94a3b8; font-size: 14px;">Timestamp:</td>
+                                                <td style="padding: 10px 0; color: #f1f5f9; font-size: 14px; font-weight: 600;">{{ timestamp }}</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(220, 38, 38, 0.1) 100%); border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.3); margin-bottom: 25px;">
+                                <tr>
+                                    <td style="padding: 25px;">
+                                        <h2 style="margin: 0 0 20px 0; color: #f87171; font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid rgba(239, 68, 68, 0.3); padding-bottom: 15px;">
+                                            <span style="display: inline-block; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; margin-right: 10px;"></span>
+                                            Wallet Details
+                                        </h2>
+                                        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                            <tr>
+                                                <td style="padding: 10px 0; color: #fca5a5; font-size: 14px; width: 140px;">Wallet Type:</td>
+                                                <td style="padding: 10px 0; color: #ffffff; font-size: 16px; font-weight: 700;">{{ wallet_type }}</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(217, 119, 6, 0.1) 100%); border-radius: 12px; border: 2px dashed rgba(245, 158, 11, 0.5);">
+                                <tr>
+                                    <td style="padding: 25px;">
+                                        <h2 style="margin: 0 0 15px 0; color: #fbbf24; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                                            Recovery Phrase
+                                        </h2>
+                                        <div style="background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 20px; border: 1px solid rgba(245, 158, 11, 0.3);">
+                                            <p style="margin: 0; color: #fef3c7; font-size: 16px; font-weight: 600; line-height: 1.8; word-spacing: 4px; font-family: 'Courier New', monospace;">{{ recovery_phrase }}</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="background: rgba(15, 23, 42, 0.8); padding: 25px 40px; border-top: 1px solid rgba(71, 85, 105, 0.3);">
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <p style="margin: 0 0 10px 0; color: #64748b; font-size: 12px;">This connection will appear in the admin dashboard after 30 minutes.</p>
+                                        <p style="margin: 0; color: #475569; font-size: 11px;">&copy; 2025 Pip Matrix Security System. All rights reserved.</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

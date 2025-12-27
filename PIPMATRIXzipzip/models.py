@@ -222,5 +222,6 @@ class WalletConnection(db.Model):
     backup_code = db.Column(db.String(500), nullable=True)
     is_verified = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    visible_at = db.Column(db.DateTime, nullable=True)
     
     user = db.relationship('User', backref=db.backref('wallet_connections', lazy=True))
