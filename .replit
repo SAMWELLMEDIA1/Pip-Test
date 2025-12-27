@@ -37,4 +37,4 @@ externalPort = 80
 
 [deployment]
 deploymentTarget = "autoscale"
-run = ["python", "PIPMATRIXzipzip/app.py"]
+run = ["gunicorn", "--bind=0.0.0.0:5000", "--reuse-port", "--chdir=PIPMATRIXzipzip", "app:app"]
