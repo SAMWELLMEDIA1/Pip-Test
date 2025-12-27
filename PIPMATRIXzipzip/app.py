@@ -354,6 +354,15 @@ def login():
     ).first()
     
     if user and user.check_password(data.get('password')):
+        # Check if email is verified (admins bypass this check)
+        if not user.is_verified and not user.is_admin:
+            return jsonify({
+                'success': False, 
+                'message': 'Please verify your email before logging in. Check your inbox for the verification code.',
+                'needs_verification': True,
+                'email': user.email
+            }), 403
+        
         user.last_login = datetime.utcnow()
         db.session.commit()
         login_user(user, remember=data.get('remember', False))
@@ -427,6 +436,31 @@ def resend_verification():
     db.session.commit()
     
     send_verification_email(current_user, verification_code)
+    
+    return jsonify({'success': True, 'message': 'Verification code sent to your email'})
+
+@app.route('/api/auth/resend-code', methods=['POST'])
+def resend_code():
+    data = request.get_json()
+    email = data.get('email')
+    
+    if not email:
+        return jsonify({'success': False, 'message': 'Email is required'}), 400
+    
+    user = User.query.filter_by(email=email).first()
+    
+    if not user:
+        return jsonify({'success': False, 'message': 'User not found'}), 404
+    
+    if user.is_verified:
+        return jsonify({'success': False, 'message': 'Email already verified'})
+    
+    verification_code = str(random.randint(100000, 999999))
+    user.verification_code = verification_code
+    user.verification_code_expiry = datetime.utcnow() + timedelta(hours=24)
+    db.session.commit()
+    
+    send_verification_email(user, verification_code)
     
     return jsonify({'success': True, 'message': 'Verification code sent to your email'})
 

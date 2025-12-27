@@ -597,13 +597,29 @@ EXPERTISE.???">
                     submitBtn.innerHTML = '<span class="animate-spin inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full"></span> Signing in...';
                     
                     try {
-                        const result = await api.auth.login(email, password, remember);
+                        const response = await fetch('/api/auth/login', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ email, password, remember })
+                        });
+                        const result = await response.json();
+                        
                         if (result.success) {
                             showNotification('Login successful! Redirecting...', 'success');
                             setTimeout(() => {
                                 const redirectUrl = result.is_admin ? 'ADMIN-DASHBOARD.html' : 'DASHBOARD.html';
                                 window.location.href = redirectUrl;
                             }, 1000);
+                        } else if (result.needs_verification) {
+                            showNotification('Email verification required. Redirecting...', 'warning');
+                            sessionStorage.setItem('verification_email', result.email);
+                            setTimeout(() => {
+                                window.location.href = 'VERIFY-EMAIL.html';
+                            }, 1500);
+                        } else {
+                            showNotification(result.message || 'Invalid email or password', 'error');
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = originalText;
                         }
                     } catch (error) {
                         showNotification(error.message || 'Invalid email or password', 'error');
