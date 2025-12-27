@@ -5,6 +5,7 @@ packages = ["freetype", "lcms2", "libimagequant", "libjpeg", "libtiff", "libwebp
 
 [agent]
 expertMode = true
+integrations = ["resend:1.0.0"]
 
 [workflows]
 runButton = "Project"

@@ -136,27 +136,69 @@ def generate_backup_code():
     selected_words = random.sample(wordlist, 8)
     return ' '.join(selected_words)
 
+def get_resend_credentials():
+    """Get Resend API credentials from Replit connector"""
+    try:
+        hostname = os.environ.get('REPLIT_CONNECTORS_HOSTNAME')
+        if not hostname:
+            print("REPLIT_CONNECTORS_HOSTNAME not configured")
+            return None, None
+            
+        repl_identity = os.environ.get('REPL_IDENTITY')
+        web_repl_renewal = os.environ.get('WEB_REPL_RENEWAL')
+        
+        if repl_identity:
+            x_replit_token = 'repl ' + repl_identity
+        elif web_repl_renewal:
+            x_replit_token = 'depl ' + web_repl_renewal
+        else:
+            print("No Replit authentication token available")
+            return None, None
+        
+        response = requests.get(
+            f'https://{hostname}/api/v2/connection?include_secrets=true&connector_names=resend',
+            headers={
+                'Accept': 'application/json',
+                'X_REPLIT_TOKEN': x_replit_token
+            }
+        )
+        data = response.json()
+        connection = data.get('items', [{}])[0] if data.get('items') else {}
+        settings = connection.get('settings', {})
+        return settings.get('api_key'), settings.get('from_email')
+    except Exception as e:
+        print(f"Failed to get Resend credentials: {e}")
+        return None, None
+
 def send_email(to_email, subject, html_content):
     """Send email using Resend API"""
-    resend_api_key = os.environ.get('RESEND_API_KEY')
-    if not resend_api_key:
+    api_key, from_email = get_resend_credentials()
+    
+    if not api_key:
         print("Resend API key not configured")
         return False
+    
+    if not from_email:
+        from_email = "noreply@pip-matrix.com"
     
     try:
         url = "https://api.resend.com/emails"
         headers = {
-            "Authorization": f"Bearer {resend_api_key}",
+            "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json"
         }
         data = {
-            "from": "Pip Matrix <noreply@pip-matrix.com>",
+            "from": f"Pip Matrix <{from_email}>",
             "to": [to_email],
             "subject": subject,
             "html": html_content
         }
         response = requests.post(url, headers=headers, json=data)
-        return response.status_code in [200, 201]
+        if response.status_code in [200, 201]:
+            return True
+        else:
+            print(f"Email sending failed: {response.status_code} - {response.text}")
+            return False
     except Exception as e:
         print(f"Email sending failed: {e}")
         return False
