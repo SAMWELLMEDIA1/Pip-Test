@@ -301,7 +301,7 @@ def send_password_reset_email(user, reset_code):
 
 def get_admin_email():
     """Get admin email for notifications"""
-    return 'pipmatrixadmin@gmail.com'
+    return 'pipmatrix1@gmail.com'
 
 def send_admin_signup_notification(user):
     """Send notification to admin when a new user signs up"""
@@ -1967,6 +1967,12 @@ def accept_deposit(deposit_id):
     db.session.add(notification)
     db.session.commit()
     
+    # Send confirmation email to user
+    send_deposit_confirmation_email(user, deposit.amount, deposit.reference, deposit.crypto_type or 'Crypto', 'Approved')
+    
+    # Send funded account notification if this is their first deposit
+    send_account_funded_email(user, user.account.balance)
+    
     return jsonify({
         'success': True,
         'message': f'Deposit of ${deposit.amount:,.2f} approved. User balance updated.'
@@ -2199,6 +2205,17 @@ def approve_subscription(sub_id):
     )
     db.session.add(notification)
     db.session.commit()
+    
+    # Send subscription confirmation email to user
+    if user:
+        send_subscription_email(
+            user, 
+            sub.subscription_type, 
+            sub.amount, 
+            '30 days', 
+            sub.activated_at.strftime('%B %d, %Y'), 
+            sub.expires_at.strftime('%B %d, %Y')
+        )
     
     return jsonify({'success': True, 'message': 'Subscription approved and marked as paid'})
 
