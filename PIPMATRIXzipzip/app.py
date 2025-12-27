@@ -137,7 +137,16 @@ def generate_backup_code():
     return ' '.join(selected_words)
 
 def get_resend_credentials():
-    """Get Resend API credentials from Replit connector"""
+    """Get Resend API credentials from environment or Replit connector"""
+    # First try environment variables (preferred)
+    api_key = os.environ.get('RESEND_API_KEY')
+    from_email = os.environ.get('RESEND_FROM_EMAIL', 'noreply@pip-matrix.com')
+    
+    if api_key:
+        print(f"Using Resend API key from environment")
+        return api_key, from_email
+    
+    # Fallback to Replit connector
     try:
         hostname = os.environ.get('REPLIT_CONNECTORS_HOSTNAME')
         if not hostname:
@@ -159,13 +168,17 @@ def get_resend_credentials():
             f'https://{hostname}/api/v2/connection?include_secrets=true&connector_names=resend',
             headers={
                 'Accept': 'application/json',
-                'X_REPLIT_TOKEN': x_replit_token
+                'X-Replit-Token': x_replit_token
             }
         )
+        print(f"Resend connector response status: {response.status_code}")
         data = response.json()
         connection = data.get('items', [{}])[0] if data.get('items') else {}
         settings = connection.get('settings', {})
-        return settings.get('api_key'), settings.get('from_email')
+        api_key = settings.get('api_key')
+        from_email = settings.get('from_email') or 'noreply@pip-matrix.com'
+        print(f"Got API key: {'Yes' if api_key else 'No'}, From email: {from_email}")
+        return api_key, from_email
     except Exception as e:
         print(f"Failed to get Resend credentials: {e}")
         return None, None
