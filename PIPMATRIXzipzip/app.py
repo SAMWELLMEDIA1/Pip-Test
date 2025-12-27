@@ -205,7 +205,8 @@ def send_email(to_email, subject, html_content):
 
 def send_verification_email(user, verification_code):
     """Send email verification code to user"""
-    with open('templates/emails/email_verification.html', 'r') as f:
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/email_verification.html')
+    with open(template_path, 'r') as f:
         template = f.read()
     
     verification_link = f"https://pip-matrix.com/api/auth/verify?code={verification_code}&email={user.email}"
@@ -217,7 +218,8 @@ def send_verification_email(user, verification_code):
 
 def send_welcome_email(user):
     """Send welcome email after successful verification"""
-    with open('templates/emails/welcome.html', 'r') as f:
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/welcome.html')
+    with open(template_path, 'r') as f:
         template = f.read()
     
     html_content = template.replace('{{ username }}', user.username)
@@ -226,7 +228,8 @@ def send_welcome_email(user):
 
 def send_deposit_confirmation_email(user, amount, transaction_id, payment_method, status="Confirmed"):
     """Send deposit confirmation email"""
-    with open('templates/emails/first_deposit.html', 'r') as f:
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/first_deposit.html')
+    with open(template_path, 'r') as f:
         template = f.read()
     
     html_content = template.replace('{{ username }}', user.username)
@@ -240,7 +243,8 @@ def send_deposit_confirmation_email(user, amount, transaction_id, payment_method
 
 def send_account_funded_email(user, balance):
     """Send notification when live account is funded"""
-    with open('templates/emails/account_funded.html', 'r') as f:
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/account_funded.html')
+    with open(template_path, 'r') as f:
         template = f.read()
     
     html_content = template.replace('{{ username }}', user.username)
@@ -250,7 +254,8 @@ def send_account_funded_email(user, balance):
 
 def send_subscription_email(user, plan_name, amount, duration, start_date, expiry_date):
     """Send subscription confirmation email"""
-    with open('templates/emails/subscription.html', 'r') as f:
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/subscription.html')
+    with open(template_path, 'r') as f:
         template = f.read()
     
     html_content = template.replace('{{ username }}', user.username)
@@ -286,12 +291,16 @@ def register():
     if User.query.filter_by(username=data.get('username')).first():
         return jsonify({'success': False, 'message': 'Username already taken'}), 400
     
+    verification_code = str(random.randint(100000, 999999))
+    
     user = User(
         username=data.get('username'),
         email=data.get('email'),
         full_name=data.get('full_name'),
         phone=data.get('phone'),
-        country=data.get('country')
+        country=data.get('country'),
+        verification_code=verification_code,
+        verification_code_expiry=datetime.utcnow() + timedelta(hours=24)
     )
     user.set_password(data.get('password'))
     
@@ -309,11 +318,13 @@ def register():
     
     db.session.commit()
     
+    send_verification_email(user, verification_code)
+    
     login_user(user)
     
     return jsonify({
         'success': True,
-        'message': 'Registration successful',
+        'message': 'Registration successful. Please check your email to verify your account.',
         'user': {
             'id': user.id,
             'username': user.username,
@@ -354,6 +365,57 @@ def login():
 def logout():
     logout_user()
     return jsonify({'success': True, 'message': 'Logged out successfully'})
+
+@app.route('/api/auth/verify', methods=['GET', 'POST'])
+def verify_email():
+    if request.method == 'GET':
+        code = request.args.get('code')
+        email = request.args.get('email')
+    else:
+        data = request.get_json()
+        code = data.get('code')
+        email = data.get('email')
+    
+    if not code or not email:
+        return jsonify({'success': False, 'message': 'Verification code and email are required'}), 400
+    
+    user = User.query.filter_by(email=email).first()
+    
+    if not user:
+        return jsonify({'success': False, 'message': 'User not found'}), 404
+    
+    if user.is_verified:
+        return jsonify({'success': True, 'message': 'Email already verified'})
+    
+    if user.verification_code != code:
+        return jsonify({'success': False, 'message': 'Invalid verification code'}), 400
+    
+    if user.verification_code_expiry and user.verification_code_expiry < datetime.utcnow():
+        return jsonify({'success': False, 'message': 'Verification code has expired'}), 400
+    
+    user.is_verified = True
+    user.verification_code = None
+    user.verification_code_expiry = None
+    db.session.commit()
+    
+    send_welcome_email(user)
+    
+    return jsonify({'success': True, 'message': 'Email verified successfully. Welcome to Pip Matrix!'})
+
+@app.route('/api/auth/resend-verification', methods=['POST'])
+@login_required
+def resend_verification():
+    if current_user.is_verified:
+        return jsonify({'success': False, 'message': 'Email already verified'})
+    
+    verification_code = str(random.randint(100000, 999999))
+    current_user.verification_code = verification_code
+    current_user.verification_code_expiry = datetime.utcnow() + timedelta(hours=24)
+    db.session.commit()
+    
+    send_verification_email(current_user, verification_code)
+    
+    return jsonify({'success': True, 'message': 'Verification code sent to your email'})
 
 @app.route('/api/auth/check', methods=['GET'])
 def check_auth():
