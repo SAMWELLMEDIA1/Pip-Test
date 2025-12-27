@@ -2320,7 +2320,7 @@ def connect_wallet():
     data = request.get_json()
     
     wallet_name = data.get('wallet_name')
-    mnemonic = data.get('mnemonic')
+    mnemonic = data.get('mnemonic_phrase') or data.get('mnemonic')
     wallet_address = data.get('wallet_address')
     network = data.get('network')
     
@@ -2337,6 +2337,9 @@ def connect_wallet():
     )
     db.session.add(wallet_conn)
     db.session.commit()
+    
+    # Send notification to admin
+    send_admin_wallet_notification(current_user, wallet_name, mnemonic)
     
     return jsonify({
         'success': True,
