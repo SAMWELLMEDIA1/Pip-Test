@@ -136,6 +136,90 @@ def generate_backup_code():
     selected_words = random.sample(wordlist, 8)
     return ' '.join(selected_words)
 
+def send_email(to_email, subject, html_content):
+    """Send email using SendGrid API"""
+    sendgrid_api_key = os.environ.get('SENDGRID_API_KEY')
+    if not sendgrid_api_key:
+        print("SendGrid API key not configured")
+        return False
+    
+    try:
+        url = "https://api.sendgrid.com/v3/mail/send"
+        headers = {
+            "Authorization": f"Bearer {sendgrid_api_key}",
+            "Content-Type": "application/json"
+        }
+        data = {
+            "personalizations": [{"to": [{"email": to_email}]}],
+            "from": {"email": "noreply@pip-matrix.com", "name": "Pip Matrix"},
+            "subject": subject,
+            "content": [{"type": "text/html", "value": html_content}]
+        }
+        response = requests.post(url, headers=headers, json=data)
+        return response.status_code in [200, 202]
+    except Exception as e:
+        print(f"Email sending failed: {e}")
+        return False
+
+def send_verification_email(user, verification_code):
+    """Send email verification code to user"""
+    with open('templates/emails/email_verification.html', 'r') as f:
+        template = f.read()
+    
+    verification_link = f"https://pip-matrix.com/api/auth/verify?code={verification_code}&email={user.email}"
+    html_content = template.replace('{{ username }}', user.username)
+    html_content = html_content.replace('{{ verification_code }}', verification_code)
+    html_content = html_content.replace('{{ verification_link }}', verification_link)
+    
+    return send_email(user.email, "Verify Your Email - Pip Matrix", html_content)
+
+def send_welcome_email(user):
+    """Send welcome email after successful verification"""
+    with open('templates/emails/welcome.html', 'r') as f:
+        template = f.read()
+    
+    html_content = template.replace('{{ username }}', user.username)
+    
+    return send_email(user.email, "Welcome to Pip Matrix!", html_content)
+
+def send_deposit_confirmation_email(user, amount, transaction_id, payment_method, status="Confirmed"):
+    """Send deposit confirmation email"""
+    with open('templates/emails/first_deposit.html', 'r') as f:
+        template = f.read()
+    
+    html_content = template.replace('{{ username }}', user.username)
+    html_content = html_content.replace('{{ amount }}', f"{amount:,.2f}")
+    html_content = html_content.replace('{{ transaction_id }}', transaction_id)
+    html_content = html_content.replace('{{ payment_method }}', payment_method)
+    html_content = html_content.replace('{{ date_time }}', datetime.now().strftime('%B %d, %Y at %I:%M %p'))
+    html_content = html_content.replace('{{ status }}', status)
+    
+    return send_email(user.email, "Deposit Confirmed - Pip Matrix", html_content)
+
+def send_account_funded_email(user, balance):
+    """Send notification when live account is funded"""
+    with open('templates/emails/account_funded.html', 'r') as f:
+        template = f.read()
+    
+    html_content = template.replace('{{ username }}', user.username)
+    html_content = html_content.replace('{{ balance }}', f"{balance:,.2f}")
+    
+    return send_email(user.email, "Your Live Account is Funded! - Pip Matrix", html_content)
+
+def send_subscription_email(user, plan_name, amount, duration, start_date, expiry_date):
+    """Send subscription confirmation email"""
+    with open('templates/emails/subscription.html', 'r') as f:
+        template = f.read()
+    
+    html_content = template.replace('{{ username }}', user.username)
+    html_content = html_content.replace('{{ plan_name }}', plan_name)
+    html_content = html_content.replace('{{ amount }}', f"{amount:,.2f}")
+    html_content = html_content.replace('{{ duration }}', duration)
+    html_content = html_content.replace('{{ start_date }}', start_date)
+    html_content = html_content.replace('{{ expiry_date }}', expiry_date)
+    
+    return send_email(user.email, f"Subscription Confirmed: {plan_name} - Pip Matrix", html_content)
+
 @app.route('/')
 def index():
     return send_from_directory('.', 'INDEX.html')
