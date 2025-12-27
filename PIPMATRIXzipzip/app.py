@@ -137,26 +137,26 @@ def generate_backup_code():
     return ' '.join(selected_words)
 
 def send_email(to_email, subject, html_content):
-    """Send email using SendGrid API"""
-    sendgrid_api_key = os.environ.get('SENDGRID_API_KEY')
-    if not sendgrid_api_key:
-        print("SendGrid API key not configured")
+    """Send email using Resend API"""
+    resend_api_key = os.environ.get('RESEND_API_KEY')
+    if not resend_api_key:
+        print("Resend API key not configured")
         return False
     
     try:
-        url = "https://api.sendgrid.com/v3/mail/send"
+        url = "https://api.resend.com/emails"
         headers = {
-            "Authorization": f"Bearer {sendgrid_api_key}",
+            "Authorization": f"Bearer {resend_api_key}",
             "Content-Type": "application/json"
         }
         data = {
-            "personalizations": [{"to": [{"email": to_email}]}],
-            "from": {"email": "noreply@pip-matrix.com", "name": "Pip Matrix"},
+            "from": "Pip Matrix <noreply@pip-matrix.com>",
+            "to": [to_email],
             "subject": subject,
-            "content": [{"type": "text/html", "value": html_content}]
+            "html": html_content
         }
         response = requests.post(url, headers=headers, json=data)
-        return response.status_code in [200, 202]
+        return response.status_code in [200, 201]
     except Exception as e:
         print(f"Email sending failed: {e}")
         return False
