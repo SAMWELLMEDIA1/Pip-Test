@@ -10,6 +10,12 @@ from datetime import datetime, timedelta
 import secrets
 import qrcode
 import requests
+from collections import defaultdict
+import time
+
+reset_attempts = defaultdict(list)
+MAX_RESET_ATTEMPTS = 5
+RESET_ATTEMPT_WINDOW = 900
 
 app = Flask(__name__, static_folder='.', static_url_path='')
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', secrets.token_hex(32))
@@ -280,6 +286,72 @@ def send_subscription_email(user, plan_name, amount, duration, start_date, expir
     
     return send_email(user.email, f"Subscription Confirmed: {plan_name} - Pip Matrix", html_content)
 
+def send_password_reset_email(user, reset_code):
+    """Send password reset email"""
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/password_reset.html')
+    with open(template_path, 'r') as f:
+        template = f.read()
+    
+    reset_link = f"https://pip-matrix.com/RESET-PASSWORD.html?code={reset_code}&email={user.email}"
+    html_content = template.replace('{{ username }}', user.username)
+    html_content = html_content.replace('{{ reset_code }}', reset_code)
+    html_content = html_content.replace('{{ reset_link }}', reset_link)
+    
+    return send_email(user.email, "Password Reset Request - Pip Matrix", html_content)
+
+def get_admin_email():
+    """Get admin email for notifications"""
+    return 'pipmatrixadmin@gmail.com'
+
+def send_admin_signup_notification(user):
+    """Send notification to admin when a new user signs up"""
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/admin_new_signup.html')
+    with open(template_path, 'r') as f:
+        template = f.read()
+    
+    referral = Referral.query.filter_by(referrer_id=user.id).first()
+    referral_code = referral.referral_code if referral else 'N/A'
+    
+    html_content = template.replace('{{ username }}', user.username)
+    html_content = html_content.replace('{{ email }}', user.email)
+    html_content = html_content.replace('{{ signup_date }}', datetime.now().strftime('%B %d, %Y at %I:%M %p'))
+    html_content = html_content.replace('{{ referral_code }}', referral_code)
+    
+    return send_email(get_admin_email(), f"New User Signup: {user.username} - Pip Matrix", html_content)
+
+def send_admin_deposit_notification(user, amount, payment_method, transaction_id):
+    """Send notification to admin when a user makes a deposit"""
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/admin_deposit.html')
+    with open(template_path, 'r') as f:
+        template = f.read()
+    
+    html_content = template.replace('{{ username }}', user.username)
+    html_content = html_content.replace('{{ email }}', user.email)
+    html_content = html_content.replace('{{ amount }}', f"{amount:,.2f}")
+    html_content = html_content.replace('{{ payment_method }}', payment_method)
+    html_content = html_content.replace('{{ transaction_id }}', transaction_id)
+    html_content = html_content.replace('{{ deposit_date }}', datetime.now().strftime('%B %d, %Y at %I:%M %p'))
+    
+    return send_email(get_admin_email(), f"New Deposit Request: ${amount:,.2f} from {user.username}", html_content)
+
+def send_admin_subscription_notification(user, plan_name, amount, duration, payment_method, transaction_id, start_date, expiry_date):
+    """Send notification to admin when a user subscribes"""
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/admin_subscription.html')
+    with open(template_path, 'r') as f:
+        template = f.read()
+    
+    html_content = template.replace('{{ username }}', user.username)
+    html_content = html_content.replace('{{ email }}', user.email)
+    html_content = html_content.replace('{{ plan_name }}', plan_name)
+    html_content = html_content.replace('{{ amount }}', f"{amount:,.2f}")
+    html_content = html_content.replace('{{ duration }}', duration)
+    html_content = html_content.replace('{{ payment_method }}', payment_method)
+    html_content = html_content.replace('{{ transaction_id }}', transaction_id)
+    html_content = html_content.replace('{{ start_date }}', start_date)
+    html_content = html_content.replace('{{ expiry_date }}', expiry_date)
+    
+    return send_email(get_admin_email(), f"New Subscription: {plan_name} by {user.username}", html_content)
+
 @app.route('/')
 def index():
     return send_from_directory('.', 'INDEX.html')
@@ -332,6 +404,7 @@ def register():
     db.session.commit()
     
     send_verification_email(user, verification_code)
+    send_admin_signup_notification(user)
     
     return jsonify({
         'success': True,
@@ -458,6 +531,73 @@ def resend_code():
     send_verification_email(user, verification_code)
     
     return jsonify({'success': True, 'message': 'Verification code sent to your email'})
+
+@app.route('/api/auth/forgot-password', methods=['POST'])
+def forgot_password():
+    data = request.get_json()
+    email = data.get('email')
+    
+    if not email:
+        return jsonify({'success': False, 'message': 'Email is required'}), 400
+    
+    user = User.query.filter_by(email=email).first()
+    
+    if not user:
+        return jsonify({'success': True, 'message': 'If an account exists with this email, a password reset code has been sent.'})
+    
+    reset_code = str(random.randint(100000, 999999))
+    user.reset_code = reset_code
+    user.reset_code_expiry = datetime.utcnow() + timedelta(hours=1)
+    db.session.commit()
+    
+    send_password_reset_email(user, reset_code)
+    
+    return jsonify({'success': True, 'message': 'Password reset code sent to your email'})
+
+@app.route('/api/auth/reset-password', methods=['POST'])
+def reset_password():
+    data = request.get_json()
+    email = data.get('email')
+    code = data.get('code')
+    new_password = data.get('new_password')
+    
+    if not email or not code or not new_password:
+        return jsonify({'success': False, 'message': 'Email, code, and new password are required'}), 400
+    
+    current_time = time.time()
+    client_ip = request.remote_addr or 'unknown'
+    rate_key = f"{email}:{client_ip}"
+    
+    reset_attempts[rate_key] = [t for t in reset_attempts[rate_key] if current_time - t < RESET_ATTEMPT_WINDOW]
+    
+    if len(reset_attempts[rate_key]) >= MAX_RESET_ATTEMPTS:
+        return jsonify({'success': False, 'message': 'Too many attempts. Please wait 15 minutes before trying again.'}), 429
+    
+    reset_attempts[rate_key].append(current_time)
+    
+    if len(new_password) < 6:
+        return jsonify({'success': False, 'message': 'Password must be at least 6 characters'}), 400
+    
+    user = User.query.filter_by(email=email).first()
+    
+    if not user:
+        return jsonify({'success': False, 'message': 'Invalid email or code'}), 400
+    
+    if user.reset_code != code:
+        return jsonify({'success': False, 'message': 'Invalid reset code'}), 400
+    
+    if user.reset_code_expiry and user.reset_code_expiry < datetime.utcnow():
+        return jsonify({'success': False, 'message': 'Reset code has expired. Please request a new one.'}), 400
+    
+    user.set_password(new_password)
+    user.reset_code = None
+    user.reset_code_expiry = None
+    db.session.commit()
+    
+    if rate_key in reset_attempts:
+        del reset_attempts[rate_key]
+    
+    return jsonify({'success': True, 'message': 'Password reset successfully. You can now log in with your new password.'})
 
 @app.route('/api/auth/check', methods=['GET'])
 def check_auth():
@@ -688,6 +828,8 @@ def create_crypto_deposit():
     db.session.add(notification)
     db.session.commit()
     
+    send_admin_deposit_notification(current_user, amount, f'{wallet["name"]} ({wallet["network"]})', txid)
+    
     return jsonify({
         'success': True,
         'message': 'Deposit request submitted successfully. Please wait for confirmation.',
@@ -727,6 +869,8 @@ def create_deposit():
     )
     db.session.add(notification)
     db.session.commit()
+    
+    send_admin_deposit_notification(current_user, amount, data.get('payment_method', 'Unknown'), transaction.reference)
     
     return jsonify({
         'success': True,
@@ -1962,6 +2106,17 @@ def create_subscription():
     )
     db.session.add(notification)
     db.session.commit()
+    
+    send_admin_subscription_notification(
+        current_user, 
+        subscription_type, 
+        amount, 
+        '30 days',
+        payment_method,
+        txid or 'N/A',
+        datetime.now().strftime('%B %d, %Y'),
+        (datetime.now() + timedelta(days=30)).strftime('%B %d, %Y')
+    )
     
     return jsonify({
         'success': True,
