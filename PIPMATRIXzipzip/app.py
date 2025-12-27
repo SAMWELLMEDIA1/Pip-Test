@@ -333,16 +333,11 @@ def register():
     
     send_verification_email(user, verification_code)
     
-    login_user(user)
-    
     return jsonify({
         'success': True,
         'message': 'Registration successful. Please check your email to verify your account.',
-        'user': {
-            'id': user.id,
-            'username': user.username,
-            'email': user.email
-        }
+        'needs_verification': True,
+        'email': user.email
     })
 
 @app.route('/api/auth/login', methods=['POST'])

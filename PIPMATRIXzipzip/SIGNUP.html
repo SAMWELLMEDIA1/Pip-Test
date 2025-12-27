@@ -1333,12 +1333,23 @@ EXPERTISE.???">
                         submitBtn.innerHTML = '<span class="animate-spin inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full"></span> Creating account...';
                         
                         try {
-                            const result = await api.auth.register(formData);
+                            const response = await fetch('/api/auth/register', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(formData)
+                            });
+                            const result = await response.json();
+                            
                             if (result.success) {
-                                showNotification('Account created successfully! Redirecting...', 'success');
+                                sessionStorage.setItem('verification_email', formData.email);
+                                showNotification('Account created! Please verify your email.', 'success');
                                 setTimeout(() => {
-                                    window.location.href = 'DASHBOARD.html';
+                                    window.location.href = 'VERIFY-EMAIL.html';
                                 }, 1500);
+                            } else {
+                                showNotification(result.message || 'Registration failed. Please try again.', 'error');
+                                submitBtn.disabled = false;
+                                submitBtn.innerHTML = originalText;
                             }
                         } catch (error) {
                             showNotification(error.message || 'Registration failed. Please try again.', 'error');
