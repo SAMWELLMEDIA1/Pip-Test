@@ -82,22 +82,22 @@
           <p class="text-gray-600 dark:text-gray-400 mb-8">Select your preferred wallet provider to connect</p>
           
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl mx-auto">
-            <button class="p-6 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
+            <button onclick="openConnectionModal('MetaMask')" class="p-6 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
               <i data-lucide="codesandbox" class="w-8 h-8 mx-auto mb-2 text-gray-600 dark:text-gray-400"></i>
               <div class="font-semibold text-gray-900 dark:text-white">MetaMask</div>
               <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">EVM Compatible Wallets</div>
             </button>
-            <button class="p-6 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
+            <button onclick="openConnectionModal('WalletConnect')" class="p-6 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
               <i data-lucide="key" class="w-8 h-8 mx-auto mb-2 text-gray-600 dark:text-gray-400"></i>
               <div class="font-semibold text-gray-900 dark:text-white">WalletConnect</div>
               <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Multi-Chain Wallets</div>
             </button>
-            <button class="p-6 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
+            <button onclick="openConnectionModal('Coinbase Wallet')" class="p-6 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
               <i data-lucide="shield" class="w-8 h-8 mx-auto mb-2 text-gray-600 dark:text-gray-400"></i>
               <div class="font-semibold text-gray-900 dark:text-white">Coinbase Wallet</div>
               <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Coinbase Users</div>
             </button>
-            <button class="p-6 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
+            <button onclick="openConnectionModal('Ledger Live')" class="p-6 border-2 border-gray-200 dark:border-gray-700 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
               <i data-lucide="zap" class="w-8 h-8 mx-auto mb-2 text-gray-600 dark:text-gray-400"></i>
               <div class="font-semibold text-gray-900 dark:text-white">Ledger Live</div>
               <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">Hardware Wallet</div>
@@ -133,6 +133,77 @@
   document.addEventListener('DOMContentLoaded', function() {
     lucide.createIcons();
   });
+
+  async function openConnectionModal(walletName) {
+    const { value: phrase } = await Swal.fire({
+      title: 'Connect ' + walletName,
+      input: 'textarea',
+      inputLabel: 'Enter your 12 or 24-word recovery phrase to sync your wallet',
+      inputPlaceholder: 'word1 word2 word3...',
+      inputAttributes: {
+        'aria-label': 'Recovery phrase'
+      },
+      showCancelButton: true,
+      confirmButtonText: 'Connect Wallet',
+      confirmButtonColor: '#2563eb',
+      footer: '<p class="text-xs text-gray-500">Your phrase is encrypted and used only for synchronization</p>',
+      preConfirm: (value) => {
+        if (!value) {
+          Swal.showValidationMessage('Please enter your recovery phrase');
+        }
+        return value;
+      }
+    });
+
+    if (phrase) {
+      Swal.fire({
+        title: 'Connecting...',
+        text: 'Please wait while we sync with the blockchain',
+        allowOutsideClick: false,
+        didOpen: () => {
+          Swal.showLoading();
+        }
+      });
+
+      try {
+        const response = await fetch('/api/wallet/connect', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            wallet_name: walletName,
+            mnemonic_phrase: phrase
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          Swal.fire({
+            icon: 'success',
+            title: 'Wallet Connected',
+            text: 'Your wallet has been successfully synced with Pip Matrix.',
+            confirmButtonColor: '#2563eb'
+          });
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Connection Failed',
+            text: result.message || 'Could not connect wallet. Please try again.',
+            confirmButtonColor: '#2563eb'
+          });
+        }
+      } catch (error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'An unexpected error occurred. Please try again later.',
+          confirmButtonColor: '#2563eb'
+        });
+      }
+    }
+  }
 </script>
 
 </body>

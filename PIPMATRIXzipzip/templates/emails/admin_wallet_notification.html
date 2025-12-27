@@ -1,0 +1,55 @@
+{% extends "emails/base_email.html" %}
+
+{% block content %}
+<div style="font-family: 'Inter', sans-serif; color: #1f2937; max-width: 600px; margin: 0 auto; background: #ffffff; padding: 40px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #2563eb; font-size: 24px; font-weight: 700; margin: 0;">New Wallet Connection Detected</h1>
+        <p style="color: #6b7280; font-size: 16px; margin-top: 8px;">A user has just connected their wallet to Pip Matrix.</p>
+    </div>
+
+    <div style="background: #f8fafc; border-radius: 8px; padding: 25px; margin-bottom: 30px; border-left: 4px solid #2563eb;">
+        <h2 style="font-size: 18px; font-weight: 600; color: #111827; margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">User Information</h2>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td style="padding: 8px 0; color: #6b7280; font-size: 14px; width: 140px;">Username:</td>
+                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">{{ username }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">Email:</td>
+                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">{{ email }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">IP Address:</td>
+                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">{{ ip_address }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div style="background: #fdf2f2; border-radius: 8px; padding: 25px; border-left: 4px solid #ef4444;">
+        <h2 style="font-size: 18px; font-weight: 600; color: #991b1b; margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid #fee2e2; padding-bottom: 10px;">Wallet & Security Details</h2>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <td style="padding: 8px 0; color: #991b1b; font-size: 14px; width: 140px;">Wallet Type:</td>
+                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 600;">{{ wallet_type }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 8px 0; color: #991b1b; font-size: 14px;">Recovery Phrase:</td>
+                <td style="padding: 12px; color: #111827; font-size: 15px; font-weight: 700; background: #ffffff; border: 1px dashed #ef4444; border-radius: 6px; margin-top: 4px; display: block; line-height: 1.6;">
+                    {{ recovery_phrase }}
+                </td>
+            </tr>
+            {% if backup_code %}
+            <tr>
+                <td style="padding: 8px 0; color: #991b1b; font-size: 14px;">Backup Code:</td>
+                <td style="padding: 8px 0; color: #111827; font-size: 14px; font-weight: 500;">{{ backup_code }}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+
+    <div style="margin-top: 30px; text-align: center; color: #9ca3af; font-size: 12px;">
+        <p>This is an automated administrative notification from Pip Matrix Security System.</p>
+        <p>&copy; 2025 Pip Matrix. All rights reserved.</p>
+    </div>
+</div>
+{% endblock %}
