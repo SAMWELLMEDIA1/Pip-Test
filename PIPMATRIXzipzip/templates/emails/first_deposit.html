@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deposit Confirmation - Pip Matrix</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0B1120;">
+    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #0B1120;">
+        <tr>
+            <td align="center" style="padding: 40px 20px;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="max-width: 600px; background: linear-gradient(135deg, #111827 0%, #1F2937 100%); border-radius: 16px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+                    
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #1e3a5f 0%, #0d1f3c 100%); padding: 30px 40px; text-align: center; border-bottom: 3px solid #10B981;">
+                            <img src="https://pip-matrix.com/static/logo.jpeg" alt="Pip Matrix" style="max-width: 180px; height: auto;">
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="padding: 40px;">
+                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 20px;">
+                                        <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #10B981 0%, #059669 100%); border-radius: 50%; margin: 0 auto; display: inline-block;">
+                                            <span style="font-size: 40px; line-height: 80px; color: #ffffff;">💰</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 10px;">
+                                        <h1 style="color: #ffffff; font-size: 28px; font-weight: 700; margin: 0;">Deposit Received!</h1>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 30px;">
+                                        <p style="color: #9CA3AF; font-size: 16px; margin: 0;">
+                                            Hello <strong style="color: #ffffff;">{{ username }}</strong>, we've received your deposit.
+                                        </p>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style="padding-bottom: 30px;">
+                                        <div style="background: linear-gradient(135deg, #1F2937 0%, #374151 100%); border-left: 4px solid #10B981; padding: 25px; border-radius: 0 12px 12px 0;">
+                                            <p style="color: #9CA3AF; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 8px 0;">Deposit Amount</p>
+                                            <p style="color: #10B981; font-size: 36px; font-weight: 700; margin: 0;">${{ amount }}</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style="padding-bottom: 30px;">
+                                        <div style="background: #1F2937; border-radius: 12px; padding: 20px;">
+                                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                                <tr>
+                                                    <td style="padding: 12px 0; border-bottom: 1px solid #374151;">
+                                                        <span style="color: #9CA3AF;">Transaction ID</span>
+                                                    </td>
+                                                    <td style="padding: 12px 0; border-bottom: 1px solid #374151; text-align: right;">
+                                                        <span style="color: #ffffff; font-weight: 600;">{{ transaction_id }}</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="padding: 12px 0; border-bottom: 1px solid #374151;">
+                                                        <span style="color: #9CA3AF;">Payment Method</span>
+                                                    </td>
+                                                    <td style="padding: 12px 0; border-bottom: 1px solid #374151; text-align: right;">
+                                                        <span style="color: #ffffff; font-weight: 600;">{{ payment_method }}</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="padding: 12px 0; border-bottom: 1px solid #374151;">
+                                                        <span style="color: #9CA3AF;">Date & Time</span>
+                                                    </td>
+                                                    <td style="padding: 12px 0; border-bottom: 1px solid #374151; text-align: right;">
+                                                        <span style="color: #ffffff; font-weight: 600;">{{ date_time }}</span>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="padding: 12px 0;">
+                                                        <span style="color: #9CA3AF;">Status</span>
+                                                    </td>
+                                                    <td style="padding: 12px 0; text-align: right;">
+                                                        <span style="display: inline-block; background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: #ffffff; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">{{ status }}</span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style="text-align: center; padding-bottom: 20px;">
+                                        <p style="color: #9CA3AF; font-size: 14px; margin: 0;">Your funds are now available in your account. Start trading now!</p>
+                                    </td>
+                                </tr>
+                                
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <a href="https://pip-matrix.com/DASHBOARD.html" style="display: inline-block; background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); color: #ffffff; text-decoration: none; padding: 16px 50px; border-radius: 8px; font-weight: 600; font-size: 16px;">View Account Balance</a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <tr>
+                        <td style="background: #0B1120; padding: 30px 40px; text-align: center; border-top: 1px solid #1F2937;">
+                            <p style="color: #9CA3AF; font-size: 14px; margin: 0 0 15px 0;">Questions about your deposit?</p>
+                            <a href="https://pip-matrix.com/SUPPORT.html" style="color: #3B82F6; text-decoration: none; font-size: 14px;">Contact Support</a>
+                            <p style="color: #6B7280; font-size: 12px; margin: 20px 0 0 0;">© 2024 Pip Matrix. All rights reserved.</p>
+                        </td>
+                    </tr>
+                    
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

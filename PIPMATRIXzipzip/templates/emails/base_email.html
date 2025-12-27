@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Pip Matrix</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0B1120;
+            color: #ffffff;
+            line-height: 1.6;
+        }
+        .email-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #0B1120 0%, #111827 100%);
+        }
+        .email-header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0d1f3c 100%);
+            padding: 30px 40px;
+            text-align: center;
+            border-bottom: 3px solid #3B82F6;
+        }
+        .logo {
+            max-width: 200px;
+            height: auto;
+        }
+        .email-body {
+            padding: 40px;
+            background-color: #111827;
+        }
+        .greeting {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+        .content {
+            font-size: 16px;
+            color: #9CA3AF;
+            margin-bottom: 25px;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+            border-left: 4px solid #3B82F6;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .highlight-box .label {
+            color: #9CA3AF;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+        .highlight-box .value {
+            color: #10B981;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 16px 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .cta-button:hover {
+            background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+        }
+        .verification-code {
+            background: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+            border: 2px dashed #3B82F6;
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+        .verification-code .code {
+            font-size: 36px;
+            font-weight: 700;
+            letter-spacing: 8px;
+            color: #3B82F6;
+            font-family: 'Courier New', monospace;
+        }
+        .info-grid {
+            display: table;
+            width: 100%;
+            margin: 20px 0;
+        }
+        .info-row {
+            display: table-row;
+        }
+        .info-label, .info-value {
+            display: table-cell;
+            padding: 12px 0;
+            border-bottom: 1px solid #374151;
+        }
+        .info-label {
+            color: #9CA3AF;
+            width: 40%;
+        }
+        .info-value {
+            color: #ffffff;
+            font-weight: 600;
+            text-align: right;
+        }
+        .success-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: #ffffff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 10px 0;
+        }
+        .warning-text {
+            color: #F59E0B;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        .email-footer {
+            background: #0B1120;
+            padding: 30px 40px;
+            text-align: center;
+            border-top: 1px solid #1F2937;
+        }
+        .footer-links {
+            margin-bottom: 20px;
+        }
+        .footer-links a {
+            color: #3B82F6;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 14px;
+        }
+        .social-icons {
+            margin: 20px 0;
+        }
+        .social-icons a {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #1F2937;
+            border-radius: 50%;
+            margin: 0 8px;
+            line-height: 40px;
+            color: #9CA3AF;
+            text-decoration: none;
+        }
+        .copyright {
+            color: #6B7280;
+            font-size: 12px;
+        }
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, #374151 50%, transparent 100%);
+            margin: 25px 0;
+        }
+        @media only screen and (max-width: 600px) {
+            .email-body {
+                padding: 25px;
+            }
+            .greeting {
+                font-size: 20px;
+            }
+            .verification-code .code {
+                font-size: 28px;
+                letter-spacing: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        {{ content }}
+    </div>
+</body>
+</html>
